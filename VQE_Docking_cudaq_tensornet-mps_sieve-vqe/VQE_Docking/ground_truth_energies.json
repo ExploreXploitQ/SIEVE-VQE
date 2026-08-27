@@ -1,0 +1,3169 @@
+{
+  "definition": "minimum eigenvalue of the complete compressed I/Z protein Hamiltonian",
+  "penalty_parameters": [
+    10,
+    10,
+    10
+  ],
+  "method": "exact min-sum variable elimination; no SVD and no dropped terms",
+  "completed": 55,
+  "requested_total": 55,
+  "records": [
+    {
+      "protein_id": "3ckz",
+      "sequence": "VKDRS",
+      "residues": 5,
+      "qubits": 7,
+      "canonical_terms": 15,
+      "nonidentity_terms": 14,
+      "identity_offset": 12.5,
+      "component_sizes": [
+        7
+      ],
+      "component_induced_widths": [
+        3
+      ],
+      "component_energies": [
+        -10.0
+      ],
+      "components": [
+        {
+          "qubits": 7,
+          "terms": 14,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00016074100858531892,
+          "energy": -10.0,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": 2.5,
+      "hamiltonian_sha256": "668b271931b73cd9851f32c17b5751e60c73025eac15e2af57df76ad474cfc4c",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.0753918880072888,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3eax",
+      "sequence": "RYRDV",
+      "residues": 5,
+      "qubits": 7,
+      "canonical_terms": 15,
+      "nonidentity_terms": 14,
+      "identity_offset": 12.5,
+      "component_sizes": [
+        7
+      ],
+      "component_induced_widths": [
+        3
+      ],
+      "component_energies": [
+        -10.0
+      ],
+      "components": [
+        {
+          "qubits": 7,
+          "terms": 14,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00014079100219532847,
+          "energy": -10.0,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": 2.5,
+      "hamiltonian_sha256": "668b271931b73cd9851f32c17b5751e60c73025eac15e2af57df76ad474cfc4c",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.1132575860247016,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4mo4",
+      "sequence": "NIGGF",
+      "residues": 5,
+      "qubits": 7,
+      "canonical_terms": 15,
+      "nonidentity_terms": 14,
+      "identity_offset": 12.5,
+      "component_sizes": [
+        7
+      ],
+      "component_induced_widths": [
+        3
+      ],
+      "component_energies": [
+        -10.0
+      ],
+      "components": [
+        {
+          "qubits": 7,
+          "terms": 14,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0001501960214227438,
+          "energy": -10.0,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": 2.5,
+      "hamiltonian_sha256": "668b271931b73cd9851f32c17b5751e60c73025eac15e2af57df76ad474cfc4c",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.0725840860104654,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1e2k",
+      "sequence": "DGPHGM",
+      "residues": 6,
+      "qubits": 18,
+      "canonical_terms": 71,
+      "nonidentity_terms": 70,
+      "identity_offset": 302.12249999999995,
+      "component_sizes": [
+        9,
+        9
+      ],
+      "component_induced_widths": [
+        3,
+        8
+      ],
+      "component_energies": [
+        -13.75,
+        -943.3725
+      ],
+      "components": [
+        {
+          "qubits": 9,
+          "terms": 20,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0001746920170262456,
+          "energy": -13.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 9,
+          "terms": 50,
+          "induced_width": 8,
+          "peak_factor_bytes": 4096,
+          "elapsed_seconds": 0.00021730599110014737,
+          "energy": -943.3725,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -655.0,
+      "hamiltonian_sha256": "7aa71e0932d91db9f9f63b3f3be871faaba93e9251c14b46e5b475d8c1747ae1",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.14343471400206909,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1hdq",
+      "sequence": "SIHSYS",
+      "residues": 6,
+      "qubits": 18,
+      "canonical_terms": 71,
+      "nonidentity_terms": 70,
+      "identity_offset": 302.10150000000004,
+      "component_sizes": [
+        9,
+        9
+      ],
+      "component_induced_widths": [
+        3,
+        8
+      ],
+      "component_energies": [
+        -13.75,
+        -943.3515
+      ],
+      "components": [
+        {
+          "qubits": 9,
+          "terms": 20,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00016575900372117758,
+          "energy": -13.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 9,
+          "terms": 50,
+          "induced_width": 8,
+          "peak_factor_bytes": 4096,
+          "elapsed_seconds": 0.0006410909991245717,
+          "energy": -943.3515,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -655.0,
+      "hamiltonian_sha256": "a5aa1981652340a0a35ad3f08a890acc864b4abea31a4050e0ea55d88e689179",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.1449673520110082,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "2v25",
+      "sequence": "ATFTIT",
+      "residues": 6,
+      "qubits": 18,
+      "canonical_terms": 71,
+      "nonidentity_terms": 70,
+      "identity_offset": 302.04900000000004,
+      "component_sizes": [
+        9,
+        9
+      ],
+      "component_induced_widths": [
+        3,
+        8
+      ],
+      "component_energies": [
+        -13.75,
+        -943.299
+      ],
+      "components": [
+        {
+          "qubits": 9,
+          "terms": 20,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00017532298807054758,
+          "energy": -13.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 9,
+          "terms": 50,
+          "induced_width": 8,
+          "peak_factor_bytes": 4096,
+          "elapsed_seconds": 0.00021679498604498804,
+          "energy": -943.299,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -655.0,
+      "hamiltonian_sha256": "b5718d06a41f29dd8ffb7d9acef9c38461eeae6ed218235565590092950c550a",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.14214681199518964,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3ibi",
+      "sequence": "IQFHFH",
+      "residues": 6,
+      "qubits": 18,
+      "canonical_terms": 71,
+      "nonidentity_terms": 70,
+      "identity_offset": 301.85200000000003,
+      "component_sizes": [
+        9,
+        9
+      ],
+      "component_induced_widths": [
+        3,
+        8
+      ],
+      "component_energies": [
+        -13.75,
+        -943.102
+      ],
+      "components": [
+        {
+          "qubits": 9,
+          "terms": 20,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0001649979967623949,
+          "energy": -13.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 9,
+          "terms": 50,
+          "induced_width": 8,
+          "peak_factor_bytes": 4096,
+          "elapsed_seconds": 0.00021948901121504605,
+          "energy": -943.102,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -655.0,
+      "hamiltonian_sha256": "53f79775891ae70da850c63127d4a1f73e0babc3e3df71077009cc3618387909",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.14182062199688517,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3s0b",
+      "sequence": "GIKAVM",
+      "residues": 6,
+      "qubits": 18,
+      "canonical_terms": 71,
+      "nonidentity_terms": 70,
+      "identity_offset": 301.86050000000006,
+      "component_sizes": [
+        9,
+        9
+      ],
+      "component_induced_widths": [
+        3,
+        8
+      ],
+      "component_energies": [
+        -13.75,
+        -943.1105
+      ],
+      "components": [
+        {
+          "qubits": 9,
+          "terms": 20,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0001693840022198856,
+          "energy": -13.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 9,
+          "terms": 50,
+          "induced_width": 8,
+          "peak_factor_bytes": 4096,
+          "elapsed_seconds": 0.00022042999626137316,
+          "energy": -943.1105,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -655.0,
+      "hamiltonian_sha256": "6f348fc03840d2e189c1d2dcbaf8dc3014e6f5dad52f05f102a67b3f2afebb55",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.14187009699526243,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "6czf",
+      "sequence": "LRKANG",
+      "residues": 6,
+      "qubits": 18,
+      "canonical_terms": 71,
+      "nonidentity_terms": 70,
+      "identity_offset": 302.019,
+      "component_sizes": [
+        9,
+        9
+      ],
+      "component_induced_widths": [
+        3,
+        8
+      ],
+      "component_energies": [
+        -13.75,
+        -943.2690000000002
+      ],
+      "components": [
+        {
+          "qubits": 9,
+          "terms": 20,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0001637859968468547,
+          "energy": -13.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 9,
+          "terms": 50,
+          "induced_width": 8,
+          "peak_factor_bytes": 4096,
+          "elapsed_seconds": 0.00021970999659970403,
+          "energy": -943.2690000000002,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -655.0000000000002,
+      "hamiltonian_sha256": "c72f117ecde85cf1ec7935cd6f00bcaf5f73e82e231c9d4a662b778d28896638",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.1409672730078455,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1qin",
+      "sequence": "QQTMLRV",
+      "residues": 7,
+      "qubits": 33,
+      "canonical_terms": 185,
+      "nonidentity_terms": 184,
+      "identity_offset": 610.7694999999999,
+      "component_sizes": [
+        11,
+        11,
+        11
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        10
+      ],
+      "component_energies": [
+        -17.5,
+        -1327.902,
+        -1001.5074999999999
+      ],
+      "components": [
+        {
+          "qubits": 11,
+          "terms": 26,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002307760005351156,
+          "energy": -17.5,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 11,
+          "terms": 75,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0003701249952428043,
+          "energy": -1327.902,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 11,
+          "terms": 83,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0004048169939778745,
+          "energy": -1001.5074999999999,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -1736.14,
+      "hamiltonian_sha256": "24b413188b5526f533b1a7863a956d0f2181ae50edf8f1967b5fd3012e35c270",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.26862332099699415,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3dx3",
+      "sequence": "HNDPGWI",
+      "residues": 7,
+      "qubits": 33,
+      "canonical_terms": 185,
+      "nonidentity_terms": 184,
+      "identity_offset": 610.527,
+      "component_sizes": [
+        11,
+        11,
+        11
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        10
+      ],
+      "component_energies": [
+        -17.5,
+        -1327.7705,
+        -1001.6185
+      ],
+      "components": [
+        {
+          "qubits": 11,
+          "terms": 26,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0001918479974847287,
+          "energy": -17.5,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 11,
+          "terms": 75,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.00037155699101276696,
+          "energy": -1327.7705,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 11,
+          "terms": 83,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0003980670007877052,
+          "energy": -1001.6185,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -1736.362,
+      "hamiltonian_sha256": "3881eccf1d07666c984dfc97ff5010dfb2027eb0418d9110108fa2cc9e343d94",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.2632346810132731,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5c28",
+      "sequence": "CDLCSVT",
+      "residues": 7,
+      "qubits": 33,
+      "canonical_terms": 185,
+      "nonidentity_terms": 184,
+      "identity_offset": 610.6179999999999,
+      "component_sizes": [
+        11,
+        11,
+        11
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        10
+      ],
+      "component_energies": [
+        -17.5,
+        -1327.7669999999998,
+        -1001.524
+      ],
+      "components": [
+        {
+          "qubits": 11,
+          "terms": 26,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00019235798390582204,
+          "energy": -17.5,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 11,
+          "terms": 75,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.00036598899168893695,
+          "energy": -1327.7669999999998,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 11,
+          "terms": 83,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0004005410009995103,
+          "energy": -1001.524,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -1736.1729999999998,
+      "hamiltonian_sha256": "35b6b4358ffda943461ffc96f7e8680649f85514ecfa6b48e5c72d19e1f46ea0",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.26215581299038604,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1ppi",
+      "sequence": "PWWERYQP",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2625.4795000000004,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2631.744,
+        -2798.8315000000002
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002175859990529716,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.000874571007443592,
+          "energy": -2631.744,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.0010681209969334304,
+          "energy": -2798.8315000000002,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2826.346,
+      "hamiltonian_sha256": "174a00a7e7a37a12e0afcbadee7a34df70c33181072a8bbb764fd64e8908c5c5",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.49430008299532346,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3nxq",
+      "sequence": "VCHASAWD",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2624.9919999999997,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2631.3285,
+        -2799.0455
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00021346000721678138,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0008682819898240268,
+          "energy": -2631.3285,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.0010758540011011064,
+          "energy": -2799.0455,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2826.6320000000005,
+      "hamiltonian_sha256": "8290df52e8c9875a932c164a6e29b2139440e2e7809df95502a70b8c3e124065",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.49186294799437746,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3tcg",
+      "sequence": "IEGVPESN",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2625.9690000000005,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2632.09,
+        -2799.081
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00021425102022476494,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0008733099966775626,
+          "energy": -2632.09,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.001079409004887566,
+          "energy": -2799.081,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2826.4519999999998,
+      "hamiltonian_sha256": "c5ea43ba28b85208bc8d22cb0ee9b5b6bf682f1bf1111053ede3369f2c5935a4",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.4957230960135348,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4q87",
+      "sequence": "SLTTPPLL",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2624.1094999999996,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2631.2019999999998,
+        -2798.8035
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00022040100884623826,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0008833040192257613,
+          "energy": -2631.2019999999998,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.0010741910082288086,
+          "energy": -2798.8035,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2827.146,
+      "hamiltonian_sha256": "6ec5daf1f0b69c3bf53a0afa3f9eebe1bfb6acaa3a51cf2fcb24d2337b3d08a3",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.4950944120064378,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4xaq",
+      "sequence": "GSYSDVSI",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2625.469000000001,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2631.991,
+        -2798.765
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00021941898739896715,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.000867591006681323,
+          "energy": -2631.991,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.0010747420019470155,
+          "energy": -2798.765,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2826.536999999999,
+      "hamiltonian_sha256": "b6ae858e2a799b9730eec9e3cc8ab3cdcea0896476e42c2a9ae25ea241b54e7e",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.4930081130005419,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4zb8",
+      "sequence": "GGPNGWKV",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2625.877,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2632.11,
+        -2798.933
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00023581399000249803,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0009161140187643468,
+          "energy": -2632.11,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.00106693000998348,
+          "energy": -2798.933,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2826.416,
+      "hamiltonian_sha256": "9c2a2b6a30c51550a6ef46a8b7966ce9c8189ccb44f9bee385dcd73e51a015aa",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.5664431319746654,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5tya",
+      "sequence": "SLTTPPLL",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2624.1094999999996,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2631.2019999999998,
+        -2798.8035
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00022040100884623826,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0008833040192257613,
+          "energy": -2631.2019999999998,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.0010741910082288086,
+          "energy": -2798.8035,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2827.146,
+      "hamiltonian_sha256": "6ec5daf1f0b69c3bf53a0afa3f9eebe1bfb6acaa3a51cf2fcb24d2337b3d08a3",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.0,
+      "reused_from": "4q87"
+    },
+    {
+      "protein_id": "6p86",
+      "sequence": "VYSSGIPL",
+      "residues": 8,
+      "qubits": 41,
+      "canonical_terms": 332,
+      "nonidentity_terms": 331,
+      "identity_offset": 2624.435,
+      "component_sizes": [
+        13,
+        14,
+        14
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        12
+      ],
+      "component_energies": [
+        -21.25,
+        -2631.2749999999996,
+        -2799.082
+      ],
+      "components": [
+        {
+          "qubits": 13,
+          "terms": 32,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002470499894116074,
+          "energy": -21.25,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 141,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0008770959975663573,
+          "energy": -2631.2749999999996,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 14,
+          "terms": 158,
+          "induced_width": 12,
+          "peak_factor_bytes": 65536,
+          "elapsed_seconds": 0.0010811309912241995,
+          "energy": -2799.082,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -2827.1719999999996,
+      "hamiltonian_sha256": "bf0a6700e12d57b96acff3d18cc690ba719be9e399aedd5022bea3a083ccab7c",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.4979881379986182,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1e2l",
+      "sequence": "AQITMGMPY",
+      "residues": 9,
+      "qubits": 49,
+      "canonical_terms": 528,
+      "nonidentity_terms": 527,
+      "identity_offset": 2711.575000000001,
+      "component_sizes": [
+        15,
+        17,
+        17
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        14
+      ],
+      "component_energies": [
+        -25.0,
+        -2835.7255,
+        -4326.5785
+      ],
+      "components": [
+        {
+          "qubits": 15,
+          "terms": 38,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002411419991403818,
+          "energy": -25.0,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 207,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0014008709986228496,
+          "energy": -2835.7255,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 282,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005637654016027227,
+          "energy": -4326.5785,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -4475.728999999998,
+      "hamiltonian_sha256": "044945d8acbeffcf7f1598f743554844429e990f84fe96b9fad0ec12a6500438",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.3227069029817358,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1gx8",
+      "sequence": "SAPLRVYVE",
+      "residues": 9,
+      "qubits": 49,
+      "canonical_terms": 528,
+      "nonidentity_terms": 527,
+      "identity_offset": 2711.865499999999,
+      "component_sizes": [
+        15,
+        17,
+        17
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        14
+      ],
+      "component_energies": [
+        -25.0,
+        -2835.669,
+        -4326.7705
+      ],
+      "components": [
+        {
+          "qubits": 15,
+          "terms": 38,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00026371600688435137,
+          "energy": -25.0,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 207,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0013783669855911285,
+          "energy": -2835.669,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 282,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005557733995374292,
+          "energy": -4326.7705,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -4475.5740000000005,
+      "hamiltonian_sha256": "e1c8b2c0b055d41c2376a71ed93e989cb907c22d61d324ba296e8f84928f40cd",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.3375287690141704,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1m7y",
+      "sequence": "TAGATSANE",
+      "residues": 9,
+      "qubits": 49,
+      "canonical_terms": 528,
+      "nonidentity_terms": 527,
+      "identity_offset": 2713.2849999999994,
+      "component_sizes": [
+        15,
+        17,
+        17
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        14
+      ],
+      "component_energies": [
+        -25.0,
+        -2835.5125,
+        -4326.3265
+      ],
+      "components": [
+        {
+          "qubits": 15,
+          "terms": 38,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002639060257934034,
+          "energy": -25.0,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 207,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0013751319784205407,
+          "energy": -2835.5125,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 282,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005644865974318236,
+          "energy": -4326.3265,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -4473.554,
+      "hamiltonian_sha256": "0b6f659adb54aa7e366a23a101db4357281930fcf0e0477f20d3dac2640b5012",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.3149569040106144,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4y79",
+      "sequence": "DACQGDSGG",
+      "residues": 9,
+      "qubits": 49,
+      "canonical_terms": 528,
+      "nonidentity_terms": 527,
+      "identity_offset": 2712.8690000000006,
+      "component_sizes": [
+        15,
+        17,
+        17
+      ],
+      "component_induced_widths": [
+        3,
+        10,
+        14
+      ],
+      "component_energies": [
+        -25.0,
+        -2835.7570000000005,
+        -4326.261
+      ],
+      "components": [
+        {
+          "qubits": 15,
+          "terms": 38,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00023458199575543404,
+          "energy": -25.0,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 207,
+          "induced_width": 10,
+          "peak_factor_bytes": 16384,
+          "elapsed_seconds": 0.0013879910111427307,
+          "energy": -2835.7570000000005,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 17,
+          "terms": 282,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005763152003055438,
+          "energy": -4326.261,
+          "direct_enumeration_verified": true
+        }
+      ],
+      "ground_energy": -4474.149,
+      "hamiltonian_sha256": "a11d20fef9974256c3faf11e511b7902a89e1941337e72c68037a06e4772c0e7",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.2437436349864583,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1zsf",
+      "sequence": "LLDTGADDTV",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.805999999999,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.503000000001,
+        -7566.16
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00026754100690595806,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005261651007458568,
+          "energy": -4212.503000000001,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025054423982510343,
+          "energy": -7566.16,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5587.607000000002,
+      "hamiltonian_sha256": "85de3e43a000820927118a3ba0807cdb0e405a322f18b92f223d5088a45e04ea",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 1.4817042920039967,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "2avo",
+      "sequence": "LIDTGADDTV",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.959999999999,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.5425000000005,
+        -7566.165499999999
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002908369933720678,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005677883978933096,
+          "energy": -4212.5425000000005,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.0256051090254914,
+          "energy": -7566.165499999999,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5587.4980000000005,
+      "hamiltonian_sha256": "f52d4a0af1ea7f556b53e7cedc3727ab22756f628149d02252baa4147ad1fd45",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 1.4722180560056586,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "2bok",
+      "sequence": "EDACQGDSGG",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6222.294000000002,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.5419999999995,
+        -7566.066999999999
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00026641000295057893,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005460858985316008,
+          "energy": -4212.5419999999995,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025677327008452266,
+          "energy": -7566.066999999999,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5585.064999999997,
+      "hamiltonian_sha256": "be90ca946a4202216a07b1abd2322d1058935df576dd3d3314c0dfcbfb4e955c",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 1.4478048660093918,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "2vwo",
+      "sequence": "EDACQGDSGG",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6222.294000000002,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.5419999999995,
+        -7566.066999999999
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00026641000295057893,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005460858985316008,
+          "energy": -4212.5419999999995,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025677327008452266,
+          "energy": -7566.066999999999,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5585.064999999997,
+      "hamiltonian_sha256": "be90ca946a4202216a07b1abd2322d1058935df576dd3d3314c0dfcbfb4e955c",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.0,
+      "reused_from": "2bok"
+    },
+    {
+      "protein_id": "3b26",
+      "sequence": "ELISNSSDAL",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.400000000001,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4211.9425,
+        -7566.2595
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00026777200400829315,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005501199018908665,
+          "energy": -4211.9425,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.02519288001349196,
+          "energy": -7566.2595,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5587.552,
+      "hamiltonian_sha256": "e39851b22b7f2238f236476ceb65d2e3c2f1166de733932857ab817d4aa59562",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 1.4873201250156853,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3d83",
+      "sequence": "YLVTHLMGAD",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.310999999998,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4211.547,
+        -7565.822
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002949720073956996,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005610343010630459,
+          "energy": -4211.547,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.02527015600935556,
+          "energy": -7565.822,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5586.808000000002,
+      "hamiltonian_sha256": "c538819a2817ab76f90c0617dc1477a3f22c3dc30133fc618b86493036c622e1",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 1.4761056689894758,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3vf7",
+      "sequence": "LLDTGADDTV",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.805999999999,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.503000000001,
+        -7566.16
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00026754100690595806,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005261651007458568,
+          "energy": -4212.503000000001,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025054423982510343,
+          "energy": -7566.16,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5587.607000000002,
+      "hamiltonian_sha256": "85de3e43a000820927118a3ba0807cdb0e405a322f18b92f223d5088a45e04ea",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.0,
+      "reused_from": "1zsf"
+    },
+    {
+      "protein_id": "4mc1",
+      "sequence": "LLDTGADDTV",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.805999999999,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.503000000001,
+        -7566.16
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00026754100690595806,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005261651007458568,
+          "energy": -4212.503000000001,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025054423982510343,
+          "energy": -7566.16,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5587.607000000002,
+      "hamiltonian_sha256": "85de3e43a000820927118a3ba0807cdb0e405a322f18b92f223d5088a45e04ea",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.0,
+      "reused_from": "1zsf"
+    },
+    {
+      "protein_id": "5kqx",
+      "sequence": "LLNTGADDTV",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.701999999999,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.432500000001,
+        -7566.1775
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002923389838542789,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005656232999172062,
+          "energy": -4212.432500000001,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025150015018880367,
+          "energy": -7566.1775,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5587.658000000001,
+      "hamiltonian_sha256": "6a73864c3f886c7f2357b0a644a5c3d597078d27575be5df11c14aadaca1b9b0",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 1.4445476830005646,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5kr2",
+      "sequence": "LLNTGADDTV",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6219.701999999999,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.432500000001,
+        -7566.1775
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002923389838542789,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005656232999172062,
+          "energy": -4212.432500000001,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025150015018880367,
+          "energy": -7566.1775,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5587.658000000001,
+      "hamiltonian_sha256": "6a73864c3f886c7f2357b0a644a5c3d597078d27575be5df11c14aadaca1b9b0",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 0.0,
+      "reused_from": "5kqx"
+    },
+    {
+      "protein_id": "6ezq",
+      "sequence": "AKQRLKCASL",
+      "residues": 10,
+      "qubits": 58,
+      "canonical_terms": 820,
+      "nonidentity_terms": 819,
+      "identity_offset": 6220.9845,
+      "component_sizes": [
+        17,
+        20,
+        21
+      ],
+      "component_induced_widths": [
+        3,
+        14,
+        16
+      ],
+      "component_energies": [
+        -28.75,
+        -4212.666499999999,
+        -7566.014999999999
+      ],
+      "components": [
+        {
+          "qubits": 17,
+          "terms": 44,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002706160012166947,
+          "energy": -28.75,
+          "direct_enumeration_verified": true
+        },
+        {
+          "qubits": 20,
+          "terms": 332,
+          "induced_width": 14,
+          "peak_factor_bytes": 262144,
+          "elapsed_seconds": 0.005625005986075848,
+          "energy": -4212.666499999999,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 21,
+          "terms": 443,
+          "induced_width": 16,
+          "peak_factor_bytes": 1048576,
+          "elapsed_seconds": 0.025287371972808614,
+          "energy": -7566.014999999999,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5586.446999999999,
+      "hamiltonian_sha256": "a6c4fa44dcfd16e00538c9a21b89bb21ee437d3d62629b595c4719abf3f25707",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 1.478572419990087,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "2qbs",
+      "sequence": "HCSAGIGRSGT",
+      "residues": 11,
+      "qubits": 67,
+      "canonical_terms": 1179,
+      "nonidentity_terms": 1178,
+      "identity_offset": 9515.563000000002,
+      "component_sizes": [
+        19,
+        24,
+        24
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        18
+      ],
+      "component_energies": [
+        -32.5,
+        -6942.3935,
+        -8534.1985
+      ],
+      "components": [
+        {
+          "qubits": 19,
+          "terms": 50,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002958739933092147,
+          "energy": -32.5,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 523,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.0738512389943935,
+          "energy": -6942.3935,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 605,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07111240099766292,
+          "energy": -8534.1985,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5993.528999999999,
+      "hamiltonian_sha256": "fbee45d71445e60efbb6d08dee01b186d21c3d8f8135593ad41275549fec3466",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.4513899750018027,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4f5y",
+      "sequence": "GLAWSYYIGYL",
+      "residues": 11,
+      "qubits": 67,
+      "canonical_terms": 1179,
+      "nonidentity_terms": 1178,
+      "identity_offset": 9510.672,
+      "component_sizes": [
+        19,
+        24,
+        24
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        18
+      ],
+      "component_energies": [
+        -32.5,
+        -6941.686499999999,
+        -8534.3235
+      ],
+      "components": [
+        {
+          "qubits": 19,
+          "terms": 50,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002989379863720387,
+          "energy": -32.5,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 523,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07234039198374376,
+          "energy": -6941.686499999999,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 605,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07315023700357415,
+          "energy": -8534.3235,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5997.837999999999,
+      "hamiltonian_sha256": "c5c9449c4971b352df3df84bd9b0c8d784abd6f71be535256cfc3c26246dcc0c",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.4836086650029756,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5cxa",
+      "sequence": "FDGKGGILAHA",
+      "residues": 11,
+      "qubits": 67,
+      "canonical_terms": 1179,
+      "nonidentity_terms": 1178,
+      "identity_offset": 9514.037000000004,
+      "component_sizes": [
+        19,
+        24,
+        24
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        18
+      ],
+      "component_energies": [
+        -32.5,
+        -6942.401499999999,
+        -8534.6965
+      ],
+      "components": [
+        {
+          "qubits": 19,
+          "terms": 50,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00029831702704541385,
+          "energy": -32.5,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 523,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07218092199764214,
+          "energy": -6942.401499999999,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 605,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.072158627997851,
+          "energy": -8534.6965,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5995.560999999995,
+      "hamiltonian_sha256": "4d1780cf5fa444c7ea46e837a035083a40d7fd14fa73704854973d29c5345eb1",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.435910720989341,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5nkd",
+      "sequence": "MIITEYMENGA",
+      "residues": 11,
+      "qubits": 67,
+      "canonical_terms": 1179,
+      "nonidentity_terms": 1178,
+      "identity_offset": 9513.307499999995,
+      "component_sizes": [
+        19,
+        24,
+        24
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        18
+      ],
+      "component_energies": [
+        -32.5,
+        -6942.182999999999,
+        -8534.0195
+      ],
+      "components": [
+        {
+          "qubits": 19,
+          "terms": 50,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0002925489970948547,
+          "energy": -32.5,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 523,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07263538299594074,
+          "energy": -6942.182999999999,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 605,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07235844800015911,
+          "energy": -8534.0195,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5995.395000000004,
+      "hamiltonian_sha256": "398d687d972f4d22be3a4fa6667cebe455db166e1075a3b057bcc621ef3015b3",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.4399398289970122,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "6g98",
+      "sequence": "RNNGHSVQLTL",
+      "residues": 11,
+      "qubits": 67,
+      "canonical_terms": 1179,
+      "nonidentity_terms": 1178,
+      "identity_offset": 9514.009,
+      "component_sizes": [
+        19,
+        24,
+        24
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        18
+      ],
+      "component_energies": [
+        -32.5,
+        -6942.411499999999,
+        -8534.501499999998
+      ],
+      "components": [
+        {
+          "qubits": 19,
+          "terms": 50,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00031570400460623205,
+          "energy": -32.5,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 523,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07021840798552148,
+          "energy": -6942.411499999999,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 24,
+          "terms": 605,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.07131314001162536,
+          "energy": -8534.501499999998,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -5995.403999999998,
+      "hamiltonian_sha256": "935c65ef41de67538036b6d3b0ee6a317a1aee0379c9711cfe2ea11fbad54438",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 2.4663989410037175,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "2bfq",
+      "sequence": "AFPAVSAGIYGC",
+      "residues": 12,
+      "qubits": 77,
+      "canonical_terms": 1669,
+      "nonidentity_terms": 1668,
+      "identity_offset": 15689.6455,
+      "component_sizes": [
+        21,
+        28,
+        28
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        20
+      ],
+      "component_energies": [
+        -36.25,
+        -11186.682999999997,
+        -14598.245499999999
+      ],
+      "components": [
+        {
+          "qubits": 21,
+          "terms": 56,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0003302249824628234,
+          "energy": -36.25,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 28,
+          "terms": 734,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.24384924600599334,
+          "energy": -11186.682999999997,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 28,
+          "terms": 878,
+          "induced_width": 20,
+          "peak_factor_bytes": 16777216,
+          "elapsed_seconds": 0.3685689400008414,
+          "energy": -14598.245499999999,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -10131.532999999996,
+      "hamiltonian_sha256": "a83356716316228eecbee212b87547a0415116edd69bf924c165a0d3be8534ea",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 4.362581047025742,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "2xxx",
+      "sequence": "GAVEDGATMTFF",
+      "residues": 12,
+      "qubits": 77,
+      "canonical_terms": 1669,
+      "nonidentity_terms": 1668,
+      "identity_offset": 15689.8115,
+      "component_sizes": [
+        21,
+        28,
+        28
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        20
+      ],
+      "component_energies": [
+        -36.25,
+        -11187.590000000002,
+        -14598.5655
+      ],
+      "components": [
+        {
+          "qubits": 21,
+          "terms": 56,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00032953498885035515,
+          "energy": -36.25,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 28,
+          "terms": 734,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.24057672399794683,
+          "energy": -11187.590000000002,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 28,
+          "terms": 878,
+          "induced_width": 20,
+          "peak_factor_bytes": 16777216,
+          "elapsed_seconds": 0.3495526980259456,
+          "energy": -14598.5655,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -10132.594000000003,
+      "hamiltonian_sha256": "bdc96f280aa4e098132ba75ede67b764371646f9313a3a346541c237dcd41589",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 4.358397714997409,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5nkc",
+      "sequence": "MIITEYMENGAL",
+      "residues": 12,
+      "qubits": 77,
+      "canonical_terms": 1669,
+      "nonidentity_terms": 1668,
+      "identity_offset": 15689.011999999997,
+      "component_sizes": [
+        21,
+        28,
+        28
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        20
+      ],
+      "component_energies": [
+        -36.25,
+        -11187.393,
+        -14598.776
+      ],
+      "components": [
+        {
+          "qubits": 21,
+          "terms": 56,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0003298239898867905,
+          "energy": -36.25,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 28,
+          "terms": 734,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.26548713399097323,
+          "energy": -11187.393,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 28,
+          "terms": 878,
+          "induced_width": 20,
+          "peak_factor_bytes": 16777216,
+          "elapsed_seconds": 0.3604647339961957,
+          "energy": -14598.776,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -10133.407000000003,
+      "hamiltonian_sha256": "fdfb174446a7646d732a254762e2ac97425f63e73d99c6186545a510aa943dd6",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 4.353016198991099,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "1yc4",
+      "sequence": "ELISNSSDALDKI",
+      "residues": 13,
+      "qubits": 87,
+      "canonical_terms": 2234,
+      "nonidentity_terms": 2233,
+      "identity_offset": 20200.428999999996,
+      "component_sizes": [
+        23,
+        32,
+        32
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        22
+      ],
+      "component_energies": [
+        -40.0,
+        -15473.4945,
+        -18980.2865
+      ],
+      "components": [
+        {
+          "qubits": 23,
+          "terms": 62,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00035492199822328985,
+          "energy": -40.0,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 32,
+          "terms": 948,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.4088027779944241,
+          "energy": -15473.4945,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 32,
+          "terms": 1223,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.9764954069978558,
+          "energy": -18980.2865,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -14293.352000000003,
+      "hamiltonian_sha256": "2cfc6e8028654cffd6938184d91b7dda3f066d8f632e1ebedd0d1dca79e73b7b",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 9.161661218997324,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4jpx",
+      "sequence": "DYLEAYGKGGVKA",
+      "residues": 13,
+      "qubits": 87,
+      "canonical_terms": 2234,
+      "nonidentity_terms": 2233,
+      "identity_offset": 20201.66249999999,
+      "component_sizes": [
+        23,
+        32,
+        32
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        22
+      ],
+      "component_energies": [
+        -40.0,
+        -15473.293500000002,
+        -18980.894
+      ],
+      "components": [
+        {
+          "qubits": 23,
+          "terms": 62,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00043235899647697806,
+          "energy": -40.0,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 32,
+          "terms": 948,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.44541571399895474,
+          "energy": -15473.293500000002,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 32,
+          "terms": 1223,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 3.006990426016273,
+          "energy": -18980.894,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -14292.52500000001,
+      "hamiltonian_sha256": "597d82ab1485b8b28efad6e6bc91d98b6a5778c5c5942d57b4aad9b37756f8a9",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 9.264298127993243,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5cqu",
+      "sequence": "RKLGRGKYSEVFE",
+      "residues": 13,
+      "qubits": 87,
+      "canonical_terms": 2234,
+      "nonidentity_terms": 2233,
+      "identity_offset": 20201.17199999999,
+      "component_sizes": [
+        23,
+        32,
+        32
+      ],
+      "component_induced_widths": [
+        3,
+        18,
+        22
+      ],
+      "component_energies": [
+        -40.0,
+        -15473.778500000002,
+        -18982.1535
+      ],
+      "components": [
+        {
+          "qubits": 23,
+          "terms": 62,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00035038599162362516,
+          "energy": -40.0,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 32,
+          "terms": 948,
+          "induced_width": 18,
+          "peak_factor_bytes": 4194304,
+          "elapsed_seconds": 0.4224450559995603,
+          "energy": -15473.778500000002,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 32,
+          "terms": 1223,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.979231006000191,
+          "energy": -18982.1535,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -14294.760000000011,
+      "hamiltonian_sha256": "430bb6f1cd3d79c65af43352158f044c3e3a00018152439114c2d71ae948e75b",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 9.170536730001913,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "3d7z",
+      "sequence": "YLVTHLMGADLNNI",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28490.747999999996,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19662.8055,
+        -31595.692500000005
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0004090330039616674,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.6230311570107006,
+          "energy": -19662.8055,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.570827631978318,
+          "energy": -31595.692500000005,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22811.500000000007,
+      "hamiltonian_sha256": "08b426540878b03f856f5cc18003007ef46eb14f1155f07586bdd6884fa35422",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 26.228652107995003,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4aoi",
+      "sequence": "VVLPYMKHGDLRNF",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28492.001999999997,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19664.067000000003,
+        -31596.274000000005
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0004035150050185621,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.5981189080048352,
+          "energy": -19664.067000000003,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.698609617014881,
+          "energy": -31596.274000000005,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22812.08900000001,
+      "hamiltonian_sha256": "f06848baa99a5519aef7ccf47bb6ea0d311c2e02c40f3434dda8114f75d85c03",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 26.33629375998862,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4cig",
+      "sequence": "VRDQAEHLKTAVQM",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28496.697500000002,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19664.5195,
+        -31596.32800000001
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00040052999975159764,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.631526495999424,
+          "energy": -19664.5195,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.380277162010316,
+          "energy": -31596.32800000001,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22807.900000000005,
+      "hamiltonian_sha256": "4c3d5f0d1a01d0c59e4b1661129af8595b495839f00551851c2f17877606fc3f",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 26.057661227008794,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4clj",
+      "sequence": "ILMELMAGGDLKSF",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28490.70499999999,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19663.169499999996,
+        -31595.499499999998
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0004010119882877916,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.6260835230059456,
+          "energy": -19663.169499999996,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.712908721005078,
+          "energy": -31595.499499999998,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22811.714000000004,
+      "hamiltonian_sha256": "fc4b3e4f45aa2bd20537e8fe3fef2e52cf21ae0b3fcf82d49d2e2a9233a8f90b",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 26.379008037009044,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4fp1",
+      "sequence": "PVHTAVGTVGTAPL",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28494.713499999973,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19665.108,
+        -31595.190500000004
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00040518800960853696,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.5908798369928263,
+          "energy": -19665.108,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.518900043971371,
+          "energy": -31595.190500000004,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22809.335000000032,
+      "hamiltonian_sha256": "383c63a10cd1ca3e3f77e257875a31061a96aa3d8fb9213e5aa5a343a51f6456",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 26.108541754976613,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4jpy",
+      "sequence": "DYLEAYGKGGVKAK",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28497.531499999983,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19666.0315,
+        -31597.555999999997
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.00041898799827322364,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.623160754010314,
+          "energy": -19666.0315,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.544853914994746,
+          "energy": -31597.555999999997,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22809.806000000015,
+      "hamiltonian_sha256": "821f30743a406a1ebf88e58258cdc0309ebc30864b729027f28b6616549a3331",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 26.205525964003755,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "4tmk",
+      "sequence": "IEGLEGAGKTTARN",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28498.78800000001,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19665.8115,
+        -31597.5685
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0004073799937032163,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.616178726981161,
+          "energy": -19665.8115,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.344640748982783,
+          "energy": -31597.5685,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22808.34199999999,
+      "hamiltonian_sha256": "c13f6d3ce8dd81e357c728892efaed8b6cbd69d9212ec096262012cd8c999f0a",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 25.96325551799964,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "5nkb",
+      "sequence": "MIITEYMENGALDK",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28494.035000000007,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19663.6555,
+        -31596.8315
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0004123580001760274,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.5550161360006314,
+          "energy": -19663.6555,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.356450536026387,
+          "energy": -31596.8315,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22810.201999999994,
+      "hamiltonian_sha256": "8302040dd46f50f68feb7352d5e615f3f7ac7ea0a2218804246b88909d19d7b4",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 25.942409158014925,
+      "reused_from": ""
+    },
+    {
+      "protein_id": "6udv",
+      "sequence": "SLSRVMIHVFSDGV",
+      "residues": 14,
+      "qubits": 97,
+      "canonical_terms": 3016,
+      "nonidentity_terms": 3015,
+      "identity_offset": 28492.23049999998,
+      "component_sizes": [
+        25,
+        36,
+        36
+      ],
+      "component_induced_widths": [
+        3,
+        22,
+        24
+      ],
+      "component_energies": [
+        -43.75,
+        -19663.754500000003,
+        -31594.144999999997
+      ],
+      "components": [
+        {
+          "qubits": 25,
+          "terms": 68,
+          "induced_width": 3,
+          "peak_factor_bytes": 128,
+          "elapsed_seconds": 0.0004162740078754723,
+          "energy": -43.75,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1318,
+          "induced_width": 22,
+          "peak_factor_bytes": 67108864,
+          "elapsed_seconds": 2.61536077799974,
+          "energy": -19663.754500000003,
+          "direct_enumeration_verified": false
+        },
+        {
+          "qubits": 36,
+          "terms": 1629,
+          "induced_width": 24,
+          "peak_factor_bytes": 268435456,
+          "elapsed_seconds": 14.482388360018376,
+          "energy": -31594.144999999997,
+          "direct_enumeration_verified": false
+        }
+      ],
+      "ground_energy": -22809.41900000002,
+      "hamiltonian_sha256": "f6be98626e4fb257a96749207d7ae8bdebd5a5cfe25075ff7cd6399fe66a83bb",
+      "method": "exact_min_sum_variable_elimination",
+      "exact": true,
+      "status": "complete",
+      "elapsed_seconds": 26.093476106994785,
+      "reused_from": ""
+    }
+  ]
+}

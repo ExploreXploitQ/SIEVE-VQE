@@ -1,0 +1,22 @@
+{
+  "checkpoint_version": 1,
+  "completed_at": "2026-08-22T21:51:20.355049+00:00",
+  "details": {
+    "energy_file": "System_Energy/energy_list_4jpy.txt",
+    "params_file": "Optimized_Parameters/final_params_4jpy.npy",
+    "probability_file": "Prob_distribution/prob_distribution_4jpy.txt",
+    "structure_directory": "Structures"
+  },
+  "metadata": {
+    "block_maxiter": 30,
+    "global_maxiter": 30,
+    "max_epochs": 1,
+    "num_params": 970,
+    "num_qubits": 97,
+    "optimizer_class": "SubspaceVQE",
+    "protein_id": "4jpy",
+    "shots": 1000,
+    "strategy": "sieve_vqe_circular",
+    "surplus_gpu_mode": "hamiltonian_terms"
+  }
+}

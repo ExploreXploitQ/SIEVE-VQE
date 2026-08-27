@@ -1,0 +1,1 @@
+backend	gpus	gpu_mask	epoch	actual_epoch_wall_s	total_block_iterations	wall_s_per_iteration	iterations_per_s	speedup_vs_1gpu	parallel_efficiency	block0_wall_s	block0_iterations	block1_wall_s	block1_iterations	block2_wall_s	block2_iterations	total_strategy_s

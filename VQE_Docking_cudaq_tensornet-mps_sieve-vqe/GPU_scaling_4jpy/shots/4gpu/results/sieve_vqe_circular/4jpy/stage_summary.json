@@ -1,0 +1,117 @@
+{
+  "strategy": "sieve_vqe_circular",
+  "description": "Sieve-VQE: Hamiltonian-aware blocking (graph partitioning), circular entanglement",
+  "iterations": 2,
+  "final_lowest_energy": 24686.571039999984,
+  "final_energy": 24686.571039999984,
+  "final_shots": 1000,
+  "final_params_file": "Optimized_Parameters/final_params_4jpy.npy",
+  "final_param_count": 970,
+  "execution_time_s": 526.5092422962189,
+  "cudaq_target": "tensornet-mps-mqpu-shots",
+  "gpu_count": 4,
+  "optimizer_checkpoints_enabled": true,
+  "strategy_type": "subspace",
+  "window_size": 2,
+  "max_epochs": 1,
+  "epoch_summaries": [
+    {
+      "epoch": 0,
+      "offset": null,
+      "energy_current": 24686.571039999984,
+      "energy_refined": 24686.571039999984,
+      "best_energy": 24686.571039999984
+    }
+  ],
+  "num_function_evaluations": 976,
+  "block_hamiltonian_batches": [
+    {
+      "block": 0,
+      "qpu_ids": [
+        0
+      ],
+      "parallel_mode": "backend_hamiltonian_terms",
+      "hamiltonian_chunks": 1,
+      "hamiltonian_terms_per_qpu": [
+        69
+      ],
+      "shots_per_qpu": [
+        1000
+      ],
+      "shot_budget_split": false,
+      "statistical_shots_per_term": 1000,
+      "aggregate_qpu_shots": 1000,
+      "energy": 28495.776499999985,
+      "nfev": 252,
+      "iterations": 252,
+      "wall_time_s": 201.66070180700626,
+      "seconds_per_iteration": 0.8002408801865328
+    },
+    {
+      "block": 2,
+      "qpu_ids": [
+        2,
+        3
+      ],
+      "parallel_mode": "backend_hamiltonian_terms",
+      "hamiltonian_chunks": 2,
+      "hamiltonian_terms_per_qpu": [
+        815,
+        814
+      ],
+      "shots_per_qpu": [
+        1000,
+        1000
+      ],
+      "shot_budget_split": false,
+      "statistical_shots_per_term": 1000,
+      "aggregate_qpu_shots": 2000,
+      "energy": -1575.5373389999966,
+      "nfev": 362,
+      "iterations": 362,
+      "wall_time_s": 514.4333945200196,
+      "seconds_per_iteration": 1.4210867251934245
+    },
+    {
+      "block": 1,
+      "qpu_ids": [
+        1
+      ],
+      "parallel_mode": "backend_hamiltonian_terms",
+      "hamiltonian_chunks": 1,
+      "hamiltonian_terms_per_qpu": [
+        1318
+      ],
+      "shots_per_qpu": [
+        1000
+      ],
+      "shot_budget_split": false,
+      "statistical_shots_per_term": 1000,
+      "aggregate_qpu_shots": 1000,
+      "energy": -2233.6681210000065,
+      "nfev": 362,
+      "iterations": 362,
+      "wall_time_s": 521.3034294249956,
+      "seconds_per_iteration": 1.440064722168496
+    }
+  ],
+  "block_phase_trace": [
+    {
+      "epoch": 0,
+      "gpu_count": 4,
+      "num_blocks": 3,
+      "num_primary_workers": 3,
+      "wall_time_s": 521.3062354049762,
+      "combined_block_iterations": 976
+    }
+  ],
+  "gpu_scaling_metrics": {
+    "gpu_count": 4,
+    "combined_block_time_s": 521.3062354049762,
+    "sum_individual_block_time_s": 1237.3975257520215,
+    "combined_block_iterations": 976,
+    "seconds_per_iteration": 0.5341252411936231,
+    "iterations_per_second": 1.8722200766346013,
+    "definition": "sum(block-group elapsed wall time) / sum(block objective evaluations)"
+  }
+}
