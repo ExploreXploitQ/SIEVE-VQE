@@ -1,0 +1,26 @@
+wget --no-check-certificate https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O miniconda.sh
+chmod +x miniconda.sh
+./miniconda.sh -b -p ./conda
+./conda/bin/conda init bash
+source ~/.bashrc
+
+conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
+conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
+export OMPI_MCA_opal_cuda_support=true OMPI_MCA_btl='^openib'
+cuda_version=12.4.0 # set this variable to version 12.x or 13.x
+conda create -y -n cudaq-env python=3.11 pip
+conda install -y -n cudaq-env -c "nvidia/label/cuda-${cuda_version}" cuda
+conda install -y -n cudaq-env -c conda-forge mpi4py openmpi">=5.0.3" cxx-compiler
+conda env config vars set -n cudaq-env LD_LIBRARY_PATH="$CONDA_PREFIX/envs/cudaq-env/lib:$LD_LIBRARY_PATH"
+conda env config vars set -n cudaq-env MPI_PATH=$CONDA_PREFIX/envs/cudaq-env
+conda activate cudaq-env
+pip install cudaq
+source $CONDA_PREFIX/lib/python3.11/site-packages/distributed_interfaces/activate_custom_mpi.sh
+export OMPI_MCA_opal_cuda_support=true OMPI_MCA_btl='^openib'
+
+conda install m4 autoconf automake libtool
+conda install -c conda-forge compilers
+conda install -c conda-forge flex bison
+
+pip install --upgrade pip setuptools wheel
+pip install numpy scipy torch torchvision matplotlib pandas cudaq qiskit qiskit-ibm-runtime qiskit_algorithms
