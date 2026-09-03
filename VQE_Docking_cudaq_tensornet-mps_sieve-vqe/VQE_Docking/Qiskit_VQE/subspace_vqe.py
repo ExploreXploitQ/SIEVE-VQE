@@ -158,11 +158,20 @@ class SubspaceVQE:
         self.backend_hbatch = (
             os.environ.get("VQE_BACKEND_HBATCH", "0") == "1"
         )
-        if self.backend_hbatch and self.surplus_gpu_mode != "hamiltonian_terms":
-            raise ValueError(
-                "the tensornet-mps-mqpu hierarchy requires "
-                "VQE_SURPLUS_GPU_MODE=hamiltonian_terms"
+        if self.backend_hbatch:
+            backend_target = os.environ.get("VQE_CUDAQ_TARGET", "").strip()
+            expected_mode = (
+                "shots"
+                if backend_target in {
+                    "tensornet-mps-mqpu-shots", "tensornet-mps-mqpu"
+                }
+                else "hamiltonian_terms"
             )
+            if self.surplus_gpu_mode != expected_mode:
+                raise ValueError(
+                    f"{backend_target or 'the selected backend'} requires "
+                    f"VQE_SURPLUS_GPU_MODE={expected_mode}"
+                )
         self._backend_hbatch_allocations: dict[int, List[int]] = {}
 
         # Hamiltonian-aware blocking settings
@@ -918,7 +927,24 @@ class SubspaceVQE:
                 },
             )
         term_count = len(self._block_qiskit_hamiltonians[k].to_list())
-        if self.backend_hbatch:
+        backend_target = os.environ.get("VQE_CUDAQ_TARGET", "").strip()
+        assigned_qpus = list(assigned_qpus)
+        if self.backend_hbatch and backend_target in {
+            "tensornet-mps-mqpu-shots", "tensornet-mps-mqpu"
+        }:
+            # The shots backend submits the full diagonal Hamiltonian once,
+            # then divides one fixed statistical budget across every physical
+            # GPU in this block's backend group.  Record that real backend
+            # behavior rather than mislabelling it as Hamiltonian-term
+            # partitioning.
+            shot_counts = self._balanced_shot_counts(
+                self.shots, len(assigned_qpus)
+            ) if self.shots > 0 else []
+            assigned_qpus = assigned_qpus[:len(shot_counts)]
+            parallel_mode = "backend_shot_sharding"
+            actual_chunks = 1
+            terms_per_qpu = [term_count] * len(assigned_qpus)
+        elif self.backend_hbatch:
             parallel_mode = "backend_hamiltonian_terms"
             actual_chunks = len(assigned_qpus)
             base, remainder = divmod(term_count, actual_chunks)
@@ -961,14 +987,25 @@ class SubspaceVQE:
         with self._hbatch_trace_lock:
             self._block_hamiltonian_batch_trace.append({
                 "block": int(k),
+                "block_qubits": [
+                    int(q) for q in self._hamiltonian_blocks_cache[k]
+                ],
+                "block_qubit_count": int(
+                    len(self._hamiltonian_blocks_cache[k])
+                ),
                 "qpu_ids": [int(qpu) for qpu in assigned_qpus],
+                "backend_physical_workers": int(len(assigned_qpus)),
                 "parallel_mode": parallel_mode,
                 "hamiltonian_chunks": int(actual_chunks),
+                "hamiltonian_term_count": int(term_count),
                 "hamiltonian_terms_per_qpu": [
                     int(count) for count in terms_per_qpu
                 ],
                 "shots_per_qpu": [int(shots) for shots in shot_counts],
-                "shot_budget_split": parallel_mode == "shot_sharding",
+                "shot_budget_split": (
+                    parallel_mode in {"shot_sharding", "backend_shot_sharding"}
+                    and len(shot_counts) > 1
+                ),
                 "statistical_shots_per_term": (
                     int(self.shots) if self.shots > 0 else None
                 ),

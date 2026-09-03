@@ -637,6 +637,19 @@ def predict_protein_structure(
                 "strategy_type": "subspace",
                 "window_size": vqe_instance.window_size,
                 "max_epochs": vqe_instance.max_epochs,
+                "block_maxiter": vqe_instance.block_maxiter,
+                "optimizer": (
+                    "L-BFGS-B" if vqe_instance.use_gradient_optimizer else "COBYLA"
+                ),
+                "ansatz": "EfficientSU2",
+                "entanglement": vqe_instance.entanglement,
+                "reps": vqe_instance.reps,
+                "su2_gates": list(vqe_instance.su2_gates),
+                "seed": int(vqe_instance.seed),
+                "surplus_gpu_mode": vqe_instance.surplus_gpu_mode,
+                "backend_hbatch": bool(vqe_instance.backend_hbatch),
+                "visible_gpu_mask": os.environ.get("CUDA_VISIBLE_DEVICES", ""),
+                "mps_max_bond": os.environ.get("CUDAQ_MPS_MAX_BOND"),
                 "epoch_summaries": vqe_instance.epoch_summaries,
                 "num_function_evaluations": vqe_instance.nfev,
                 "block_hamiltonian_batches": getattr(

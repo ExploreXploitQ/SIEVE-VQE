@@ -129,13 +129,14 @@ else
   esac
 fi
 export VQE_BACKEND VQE_CUDAQ_TARGET
-export VQE_SURPLUS_GPU_MODE="${VQE_SURPLUS_GPU_MODE:-hamiltonian_terms}"
 export CUDAQ_MPS_NUM_GPUS=1
 export VQE_BACKEND_HBATCH=1
 if [ "$VQE_BACKEND" = shots ]; then
+  export VQE_SURPLUS_GPU_MODE="${VQE_SURPLUS_GPU_MODE:-shots}"
   export VQE_GPU_SCHEDULE="blocks_then_backend_fixed_budget_shots"
   VQE_GPU_POLICY="independent blocks first; fixed-budget shot sharding within each block"
 else
+  export VQE_SURPLUS_GPU_MODE="${VQE_SURPLUS_GPU_MODE:-hamiltonian_terms}"
   export VQE_GPU_SCHEDULE="blocks_then_backend_hamiltonian_terms"
   VQE_GPU_POLICY="independent blocks first; Hamiltonian-term batching within each block"
 fi
@@ -146,10 +147,10 @@ export CUDAQ_MPS_HBATCH_NGPUS="$VQE_GPU_COUNT"
 # disjoint surplus Hamiltonian-batch helpers.
 unset CUDAQ_MPS_HBATCH_GROUPS
 
-case "$VQE_SURPLUS_GPU_MODE" in
-  hamiltonian_terms) ;;
+case "$VQE_BACKEND:$VQE_SURPLUS_GPU_MODE" in
+  shots:shots|hamiltonian:hamiltonian_terms) ;;
   *)
-    echo "ERROR: updated tensornet-mps-mqpu requires VQE_SURPLUS_GPU_MODE=hamiltonian_terms." >&2
+    echo "ERROR: shots target requires VQE_SURPLUS_GPU_MODE=shots; Hamiltonian target requires hamiltonian_terms." >&2
     exit 1
     ;;
 esac
