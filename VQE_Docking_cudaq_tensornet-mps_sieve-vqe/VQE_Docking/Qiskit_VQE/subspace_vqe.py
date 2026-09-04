@@ -984,6 +984,9 @@ class SubspaceVQE:
             terms_per_qpu = [term_count]
         block_wall_time_s = time.perf_counter() - block_wall_start
         block_iterations = len(energy_hist)
+        parameter_count = len(params_init)
+        cobyla_minimum_maxfun = parameter_count + 2
+        effective_maxfun = max(self.block_maxiter, cobyla_minimum_maxfun)
         with self._hbatch_trace_lock:
             self._block_hamiltonian_batch_trace.append({
                 "block": int(k),
@@ -1012,10 +1015,21 @@ class SubspaceVQE:
                 "aggregate_qpu_shots": (
                     int(sum(shot_counts)) if shot_counts else None
                 ),
+                "parameter_count": int(parameter_count),
+                "requested_maxfun": int(self.block_maxiter),
+                "cobyla_minimum_maxfun": int(cobyla_minimum_maxfun),
+                "effective_maxfun": int(effective_maxfun),
+                "scipy_adjusted_maxfun": bool(
+                    self.block_maxiter < cobyla_minimum_maxfun
+                ),
                 "energy": float(best_energy),
                 "nfev": int(block_iterations),
                 "iterations": int(block_iterations),
                 "wall_time_s": float(block_wall_time_s),
+                "seconds_per_objective_evaluation": (
+                    float(block_wall_time_s / block_iterations)
+                    if block_iterations else None
+                ),
                 "seconds_per_iteration": (
                     float(block_wall_time_s / block_iterations)
                     if block_iterations else None

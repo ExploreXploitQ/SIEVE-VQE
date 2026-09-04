@@ -619,6 +619,7 @@ def predict_protein_structure(
             "strategy": strategy_name,
             "description": strategy_cfg["description"],
             "iterations": len(energy_list),
+            "energy_trace_points": len(energy_list),
             "final_lowest_energy": (min(_elist) if _elist else None),
             "final_energy": (_elist[-1] if _elist else None),
             "final_shots": vqe_instance.shots,
@@ -638,6 +639,10 @@ def predict_protein_structure(
                 "window_size": vqe_instance.window_size,
                 "max_epochs": vqe_instance.max_epochs,
                 "block_maxiter": vqe_instance.block_maxiter,
+                "optimizer_budget_semantics": (
+                    "COBYLA maxiter is a maximum number of objective-function "
+                    "evaluations; SciPy enforces at least n_parameters + 2"
+                ),
                 "optimizer": (
                     "L-BFGS-B" if vqe_instance.use_gradient_optimizer else "COBYLA"
                 ),
