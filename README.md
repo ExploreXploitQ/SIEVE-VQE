@@ -164,6 +164,27 @@ Tensor-network truncation and finite-shot noise are also separate from the
 decomposition proof. They affect how local expectations are estimated, not
 whether the Hamiltonian identity above is valid.
 
+## Run both GPU scaling benchmarks
+
+From the repository root:
+
+```bash
+cd VQE_Docking_cudaq_tensornet-mps_sieve-vqe
+./run_all_scaling.sh
+```
+
+No arguments are required. This runs `./run.sh` to completion, then
+`./run_4jpy_block_shot_scaling.sh`. Both retain their default 1–8 GPU sweeps.
+The first benchmarks all proteins at 1000 shots for one optimization epoch;
+the second benchmarks each of 4jpy's three exact partitions at 1000–8000 shots,
+with 30 timed energy evaluations and five repeats per configuration.
+
+The launcher stops if either benchmark fails. Each invocation saves separate
+complete logs for the two scripts and a `pipeline.log` under
+`GPU_scaling_pipeline_logs/`. Scientific results remain in each benchmark's
+usual output directory. See [energy timing and validation](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/EPOCH_SCALING_VALIDATION.md)
+and the [4jpy benchmark contract](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/BLOCK_SHOT_SCALING.md).
+
 ## Implementation map
 
 - [Exact support components and block extraction](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/VQE_Docking/Qiskit_VQE/graph_mincut.py)

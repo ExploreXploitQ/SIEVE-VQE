@@ -252,9 +252,11 @@ BENCHMARK_DRIVER_SHA256="$(sha256sum "$BENCHMARK_DRIVER" | awk '{print $1}')"
 
 # Hash content digests in a fixed order, not sha256sum's path-bearing output,
 # so an identical checkout has the same fingerprint under /workspace or /home.
-SOURCE_FINGERPRINT="$(
-  for source_path in \
-    "$BENCHMARK_DRIVER" \
+source_fingerprint_for_driver() {
+  local driver_sha256="$1"
+  {
+    printf '%s\n' "$driver_sha256"
+    for source_path in \
     "$APP_LAUNCHER" \
     "$APP_DIR/Main.py" \
     "$APP_DIR/Qiskit_VQE/subspace_vqe.py" \
@@ -263,9 +265,17 @@ SOURCE_FINGERPRINT="$(
     "$BACKEND_SOURCE" \
     "$MPS_ENGINE_SOURCE" \
     "$BACKEND_PLUGIN"; do
-    sha256sum "$source_path" | awk '{print $1}'
-  done | sha256sum | awk '{print $1}'
-)"
+      sha256sum "$source_path" | awk '{print $1}'
+    done
+  } | sha256sum | awk '{print $1}'
+}
+SOURCE_FINGERPRINT="$(source_fingerprint_for_driver "$BENCHMARK_DRIVER_SHA256")"
+# The previous driver ran the same experiment but its validator failed on
+# jq >= 1.8. Accept that exact driver only when every other source digest and
+# configuration field still matches. Preserve the original provenance files.
+readonly LEGACY_VALIDATOR_DRIVER_SHA256="ebdf8432db49c3c225642279025b3d3e402ef9088dc332871ce07d61911b8cd9"
+LEGACY_VALIDATOR_SOURCE_FINGERPRINT="$(source_fingerprint_for_driver "$LEGACY_VALIDATOR_DRIVER_SHA256")"
+readonly LEGACY_VALIDATOR_SOURCE_FINGERPRINT
 readonly SOURCE_FINGERPRINT BENCHMARK_DRIVER_SHA256 BACKEND_PLUGIN_SHA256
 readonly BACKEND_SOURCE_SHA256 MPS_ENGINE_SOURCE_SHA256 SETUP_SCRIPT_SHA256
 
@@ -322,6 +332,17 @@ expected_config() {
     "mps_bond_policy=Main.py:BOND_DIM=auto"
 }
 
+case_config_is_compatible() {
+  local config_file="$1"
+  shift
+  diff -q "$config_file" <(expected_config "$@") >/dev/null 2>&1 ||
+    diff -q "$config_file" <(
+      expected_config "$@" | sed \
+        -e "s/^source_fingerprint=.*/source_fingerprint=$LEGACY_VALIDATOR_SOURCE_FINGERPRINT/" \
+        -e "s/^benchmark_driver_sha256=.*/benchmark_driver_sha256=$LEGACY_VALIDATOR_DRIVER_SHA256/"
+    ) >/dev/null 2>&1
+}
+
 probability_file_is_valid() {
   local probability_file="$1"
   local shots="$2"
@@ -364,7 +385,7 @@ case_is_complete() {
   structure_file="$result_dir/Structures/${protein_id}_${STRATEGY}.xyz"
 
   [ -s "$config_file" ] &&
-    diff -q "$config_file" <(expected_config "$protein_id" "$gpu_count" "$gpu_mask") >/dev/null 2>&1 &&
+    case_config_is_compatible "$config_file" "$protein_id" "$gpu_count" "$gpu_mask" &&
     [ -s "$stage_summary" ] && [ -s "$completed" ] && [ -s "$driver_timing" ] &&
     [ -s "$energy_file" ] && [ -s "$params_file" ] && [ -s "$structure_file" ] &&
     probability_file_is_valid "$probability_file" "$SHOTS" "${PROTEIN_QUBITS[$protein_id]}" &&
@@ -381,6 +402,23 @@ case_is_complete() {
       --argjson shots "$SHOTS" \
       --argjson gpu_count "$gpu_count" \
       --argjson qubits "${PROTEIN_QUBITS[$protein_id]}" '
+        def close_to($expected):
+          (. - $expected | fabs) <= (1e-9 * ([1, ($expected | fabs)] | max));
+        def valid_evaluation_timing:
+          try (
+            (.evaluation_times_s | type) == "array" and
+            (.evaluation_times_s | length) == .nfev and
+            .energy_evaluation_count == .nfev and
+            (.evaluation_times_s | all(type == "number" and . > 0)) and
+            (.energy_evaluation_total_s | type) == "number" and
+            (.average_energy_evaluation_time_s | type) == "number" and
+            (. as $r | .energy_evaluation_total_s | close_to($r.evaluation_times_s | add)) and
+            (. as $r | .average_energy_evaluation_time_s | close_to($r.energy_evaluation_total_s / $r.nfev)) and
+            .energy_evaluation_total_s <= .wall_time_s
+          ) catch false;
+        (.block_phase_trace[0].num_blocks) as $num_blocks |
+        ($num_blocks | type) == "number" and
+        $num_blocks > 0 and $num_blocks == ($num_blocks | floor) and
         .strategy == $strategy and
         .cudaq_target == $target and
         .gpu_count == $gpu_count and
@@ -405,8 +443,7 @@ case_is_complete() {
         .block_phase_trace[0].gpu_count == $gpu_count and
         .block_phase_trace[0].wall_time_s > 0 and
         .block_phase_trace[0].combined_block_iterations > 0 and
-        (.block_hamiltonian_batches | length) == .block_phase_trace[0].num_blocks and
-        (.block_phase_trace[0].num_blocks) as $num_blocks |
+        (.block_hamiltonian_batches | length) == $num_blocks and
         ([.block_hamiltonian_batches[].block] | sort) == [range(0; $num_blocks)] and
         ([.block_hamiltonian_batches[].block_qubits[]] | sort) == [range(0; $qubits)] and
         ([.block_hamiltonian_batches[].qpu_ids[]] | unique) == [range(0; $gpu_count)] and
@@ -446,6 +483,22 @@ case_is_complete() {
             .nfev <= 0 or .nfev > .effective_maxfun or
             .seconds_per_objective_evaluation <= 0
           )] | length) == 0
+        and
+        # Older records have no direct-call timing. If any new timing field
+        # exists, require a complete, consistent set for every block and epoch.
+        (if ([.block_hamiltonian_batches[], .block_phase_trace[]] |
+              any(has("evaluation_times_s") or has("energy_evaluation_count") or
+                  has("energy_evaluation_total_s") or has("average_energy_evaluation_time_s"))) then
+          (.block_hamiltonian_batches | all(valid_evaluation_timing)) and
+          (try (
+            . as $r | .block_phase_trace[0] |
+            .energy_evaluation_count == $r.num_function_evaluations and
+            (.energy_evaluation_total_s | type) == "number" and
+            (.average_energy_evaluation_time_s | type) == "number" and
+            (.energy_evaluation_total_s | close_to([$r.block_hamiltonian_batches[].energy_evaluation_total_s] | add)) and
+            (. as $p | .average_energy_evaluation_time_s | close_to($p.energy_evaluation_total_s / $p.energy_evaluation_count))
+          ) catch false)
+        else true end)
       ' "$stage_summary" >/dev/null &&
     jq -e \
       --arg protein "$protein_id" \
@@ -470,14 +523,14 @@ write_summaries() {
   block_tmp="$(mktemp "$BENCHMARK_ROOT/.block-summary.XXXXXX")"
   status_tmp="$(mktemp "$BENCHMARK_ROOT/.case-status.XXXXXX")"
 
-  printf '%s\n' $'protein_id\tsequence\tresidues\tqubits\tcatalog_component_sizes\truntime_block_sizes\tnonidentity_terms\tstrategy\tentanglement\tansatz\treps\toptimizer\tshots\tseed\trequested_block_maxiter\tgpus\tgpu_mask\tepoch\tactual_epoch_wall_s\taggregate_objective_evaluations\tobjective_evaluations_match_1gpu\twall_s_per_objective_evaluation\tobjective_evaluations_per_s\tthroughput_speedup_vs_1gpu\tspeedup_vs_1gpu\tstrong_scaling_efficiency\tnum_blocks\ttotal_strategy_s\tcase_wall_time_s\tresult_directory' > "$summary_tmp"
-  printf '%s\n' $'protein_id\tsequence\tresidues\tqubits\tgpus\tgpu_mask\tepoch\tblock\tblock_qubits\tblock_qubit_count\tparameter_count\trequested_maxfun\tcobyla_minimum_maxfun\teffective_maxfun\tscipy_adjusted_maxfun\tlogical_qpu_ids\tbackend_physical_workers\tparallel_mode\thamiltonian_term_count\thamiltonian_chunks\thamiltonian_terms_per_qpu\tshots_per_qpu\tshot_budget_split\tstatistical_shots_per_term\taggregate_qpu_shots\tactual_objective_evaluations\twall_time_s\tseconds_per_objective_evaluation\tenergy' > "$block_tmp"
+  printf '%s\n' $'protein_id\tsequence\tresidues\tqubits\tcatalog_component_sizes\truntime_block_sizes\tnonidentity_terms\tstrategy\tentanglement\tansatz\treps\toptimizer\tshots\tseed\trequested_block_maxiter\tgpus\tgpu_mask\tepoch\tactual_epoch_wall_s\taggregate_objective_evaluations\tobjective_evaluations_match_1gpu\twall_s_per_objective_evaluation\tobjective_evaluations_per_s\tthroughput_speedup_vs_1gpu\tspeedup_vs_1gpu\tstrong_scaling_efficiency\tnum_blocks\ttotal_strategy_s\tcase_wall_time_s\tresult_directory\tenergy_evaluation_count\tenergy_evaluation_total_s\taverage_energy_evaluation_time_s' > "$summary_tmp"
+  printf '%s\n' $'protein_id\tsequence\tresidues\tqubits\tgpus\tgpu_mask\tepoch\tblock\tblock_qubits\tblock_qubit_count\tparameter_count\trequested_maxfun\tcobyla_minimum_maxfun\teffective_maxfun\tscipy_adjusted_maxfun\tlogical_qpu_ids\tbackend_physical_workers\tparallel_mode\thamiltonian_term_count\thamiltonian_chunks\thamiltonian_terms_per_qpu\tshots_per_qpu\tshot_budget_split\tstatistical_shots_per_term\taggregate_qpu_shots\tactual_objective_evaluations\twall_time_s\tseconds_per_objective_evaluation\tenergy\tenergy_evaluation_count\tenergy_evaluation_total_s\taverage_energy_evaluation_time_s' > "$block_tmp"
   printf '%s\n' $'protein_id\tsequence\tqubits\tgpus\tgpu_mask\tstatus\tresult_directory' > "$status_tmp"
 
   local protein_id gpu_count gpu_mask case_dir stage_summary baseline_summary
   local baseline baseline_evaluations wall evaluations sec_per_eval evals_per_s
   local throughput_speedup speedup efficiency workload_matches runtime_block_sizes
-  local num_blocks total_strategy case_wall status
+  local num_blocks total_strategy case_wall status evaluation_count evaluation_total average_evaluation
   for protein_id in "${PROTEINS[@]}"; do
     baseline_summary="$(case_dir_for "$protein_id" 1)/results/$STRATEGY/$protein_id/stage_summary.json"
     baseline=""
@@ -494,6 +547,9 @@ write_summaries() {
 
       if case_is_complete "$protein_id" "$gpu_count" "$gpu_mask"; then
         status="complete"
+        # A validator failure may have marked an otherwise successful run.
+        # Clear it only after all outputs and provenance pass revalidation.
+        rm -f "$case_dir/FAILED"
         wall="$(jq -r '.block_phase_trace[0].wall_time_s' "$stage_summary")"
         evaluations="$(jq -r '.block_phase_trace[0].combined_block_iterations' "$stage_summary")"
         sec_per_eval="$(awk -v t="$wall" -v n="$evaluations" 'BEGIN {printf "%.9f", t/n}')"
@@ -519,6 +575,9 @@ write_summaries() {
         runtime_block_sizes="$(jq -r '.block_hamiltonian_batches | sort_by(.block) | map(.block_qubit_count | tostring) | join("/")' "$stage_summary")"
         total_strategy="$(jq -r '.execution_time_s' "$stage_summary")"
         case_wall="$(jq -r '.wall_time_s' "$case_dir/case_driver_timing.json")"
+        evaluation_count="$(jq -r '.block_phase_trace[0].energy_evaluation_count // ""' "$stage_summary")"
+        evaluation_total="$(jq -r '.block_phase_trace[0].energy_evaluation_total_s // ""' "$stage_summary")"
+        average_evaluation="$(jq -r '.block_phase_trace[0].average_energy_evaluation_time_s // ""' "$stage_summary")"
 
         {
           printf '%s' "$protein_id"
@@ -533,7 +592,8 @@ write_summaries() {
             "$SHOTS" "$SEED" "$BLOCK_MAXITER" "$gpu_count" "$gpu_mask" "0" \
             "$wall" "$evaluations" "$workload_matches" "$sec_per_eval" \
             "$evals_per_s" "$throughput_speedup" "$speedup" "$efficiency" \
-            "$num_blocks" "$total_strategy" "$case_wall" "$case_dir/results"
+            "$num_blocks" "$total_strategy" "$case_wall" "$case_dir/results" \
+            "$evaluation_count" "$evaluation_total" "$average_evaluation"
           printf '\n'
         } >> "$summary_tmp"
 
@@ -555,7 +615,9 @@ write_summaries() {
               (.hamiltonian_terms_per_qpu | join(",")),
               (.shots_per_qpu | join(",")), .shot_budget_split,
               .statistical_shots_per_term, .aggregate_qpu_shots,
-              .nfev, .wall_time_s, .seconds_per_objective_evaluation, .energy
+              .nfev, .wall_time_s, .seconds_per_objective_evaluation, .energy,
+              .energy_evaluation_count, .energy_evaluation_total_s,
+              .average_energy_evaluation_time_s
             ] | @tsv
           ' "$stage_summary" >> "$block_tmp"
       elif [ -f "$case_dir/FAILED" ]; then

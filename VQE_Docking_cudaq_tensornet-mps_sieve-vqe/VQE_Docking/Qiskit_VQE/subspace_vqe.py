@@ -785,6 +785,7 @@ class SubspaceVQE:
         block_wall_start = time.perf_counter()
         params_init = self._block_params[k].copy()
         energy_hist: List[float] = []
+        evaluation_times_s: List[float] = []
         params_hist: List[np.ndarray] = []
         no_improve = 0
         checkpoint = None
@@ -821,9 +822,13 @@ class SubspaceVQE:
                 )
 
         def cost(x: np.ndarray) -> float:
+            # The energy call waits for the backend result. Keep optimizer,
+            # callback, and checkpoint work outside this latency measurement.
+            evaluation_start = time.perf_counter()
             e = self._evaluate_block_energy_local(
                 k, np.array(x, dtype=float), assigned_qpus
             )
+            evaluation_times_s.append(time.perf_counter() - evaluation_start)
             with self._nfev_lock:
                 self.nfev += 1
             energy_hist.append(e)
@@ -1025,6 +1030,13 @@ class SubspaceVQE:
                 "energy": float(best_energy),
                 "nfev": int(block_iterations),
                 "iterations": int(block_iterations),
+                "evaluation_times_s": evaluation_times_s,
+                "energy_evaluation_count": len(evaluation_times_s),
+                "energy_evaluation_total_s": float(sum(evaluation_times_s)),
+                "average_energy_evaluation_time_s": (
+                    float(sum(evaluation_times_s) / len(evaluation_times_s))
+                    if evaluation_times_s else None
+                ),
                 "wall_time_s": float(block_wall_time_s),
                 "seconds_per_objective_evaluation": (
                     float(block_wall_time_s / block_iterations)
@@ -2184,6 +2196,12 @@ class SubspaceVQE:
                     int(record.get("iterations", record.get("nfev", 0)))
                     for record in epoch_block_records
                 )
+                energy_evaluation_count = sum(
+                    record["energy_evaluation_count"] for record in epoch_block_records
+                )
+                energy_evaluation_total_s = sum(
+                    record["energy_evaluation_total_s"] for record in epoch_block_records
+                )
                 self._block_phase_trace.append({
                     "epoch": int(epoch),
                     "gpu_count": int(self.num_gpus_detected),
@@ -2191,6 +2209,14 @@ class SubspaceVQE:
                     "num_primary_workers": int(num_workers),
                     "wall_time_s": float(block_phase_wall_time_s),
                     "combined_block_iterations": int(block_phase_iterations),
+                    "energy_evaluation_count": int(energy_evaluation_count),
+                    # Summed call durations may overlap across parallel blocks;
+                    # this average is latency, not epoch wall time / throughput.
+                    "energy_evaluation_total_s": float(energy_evaluation_total_s),
+                    "average_energy_evaluation_time_s": (
+                        float(energy_evaluation_total_s / energy_evaluation_count)
+                        if energy_evaluation_count else None
+                    ),
                 })
 
                 energy_current = sum(energies)
