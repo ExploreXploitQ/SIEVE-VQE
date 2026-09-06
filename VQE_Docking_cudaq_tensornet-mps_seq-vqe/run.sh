@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# No arguments: 55 proteins x GPUs 1..8; 1000000 shots; linear reps=4;
+# No arguments: 55 proteins x GPUs 1,2,4,8; 1000000 shots; linear reps=4;
 # exactly 10 timed energy evaluations per case, without optimizer/block parallelism.
 set -euo pipefail
 if [ "$#" -ne 0 ]; then

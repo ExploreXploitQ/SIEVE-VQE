@@ -189,7 +189,7 @@ Both benchmarks retain three excluded warmups, separate analytic references,
 complete logs and timing records, and use new output directories.
 
 SEQ-VQE's `run.sh` uses one million shots and ten fixed full-circuit evaluations
-at 1–8 GPUs. SIEVE-ADAPT-VQE's `run.sh` uses one million shots and ten fixed
+at 1/2/4/8 GPUs. SIEVE-ADAPT-VQE's `run.sh` uses one million shots and ten fixed
 complete-protein energies at 1/2/4/8 GPUs, with a declared H+Ry operator-pool
 circuit. This ADAPT profile does not perform adaptive operator selection.
 All fixed-energy launchers share the engine in the SEQ-VQE project; keep the

@@ -33,7 +33,7 @@ PROJECT = APP.parent
 CATALOG = CORE_APP / "protein_scaling_catalog.json"
 TARGET = "tensornet-mps-mqpu-shots"
 SHOTS, EVALUATIONS, WARMUPS, REPS = 1_000_000, 10, 3, 4
-GPU_COUNTS = tuple(range(1, 9)) if PROFILE == "seq-vqe" else (1, 2, 4, 8)
+GPU_COUNTS = (1, 2, 4, 8)
 SCHEMA = f"{PROFILE}-fixed-protein-energy-v2"
 SCHEDULE_SEED = 20260906
 DEFAULT_OUTPUT = f"GPU_scaling_{PROFILE.replace('-', '_')}_1000000shots_10fixed"
@@ -132,7 +132,7 @@ def selection():
     raw = os.environ.get("VQE_SEQ_SCALING_GPU_COUNTS", ",".join(map(str, GPU_COUNTS)))
     gpus = [int(x) for x in raw.split(",")]
     if len(set(gpus)) != len(gpus) or not set(gpus) <= set(GPU_COUNTS) or 1 not in gpus:
-        raise ValueError("GPU counts must be distinct values from 1 to 8, including baseline 1")
+        raise ValueError("GPU counts must be distinct values from 1, 2, 4, 8, including baseline 1")
     return proteins, sorted(gpus)
 
 

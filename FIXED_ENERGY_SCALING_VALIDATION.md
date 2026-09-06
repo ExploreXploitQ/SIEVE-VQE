@@ -8,7 +8,7 @@ Analytic reference workers are also separate from sampling cases.
 
 | Launcher | Workload | Shots | GPU counts | Sampling cases |
 |---|---|---|---|---|
-| SEQ-VQE `run.sh` | 55 full protein circuits | 1,000,000 | 1 through 8 | 440 |
+| SEQ-VQE `run.sh` | 55 full protein circuits | 1,000,000 | 1, 2, 4, 8 | 220 |
 | SIEVE-VQE `run.sh` | 55 proteins, lossless partitions | 1,000,000 per block | 1, 2, 4, 8 | 220 |
 | SIEVE-ADAPT-VQE `run.sh` | 55 proteins, fixed ADAPT-pool circuits | 1,000,000 per block | 1, 2, 4, 8 | 220 |
 | SIEVE-VQE `run_4jpy_block_shot_scaling.sh` | Three isolated 4jpy blocks | 1M, 2M, 4M, 8M | 1, 2, 4, 8 | 48 |

@@ -6,13 +6,13 @@ Run from this directory, with no arguments:
 ./run.sh
 ```
 
-Defaults: all 55 catalog protein IDs (50 distinct sequences), GPUs 1 through 8,
+Defaults: all 55 catalog protein IDs (50 distinct sequences), GPUs 1, 2, 4 and 8,
 1,000,000 **total** shots per evaluation, linear EfficientSU2 with four repetitions,
-and exactly 10 timed energy evaluations per case. That is **440 cases and 4400
+and exactly 10 timed energy evaluations per case. That is **220 cases and 2200
 timed sampled evaluations**. One full protein circuit runs at a time. One logical
 QPU uses all selected physical GPUs to split shots; there is no partition,
-protein or parameter-vector parallelism. For example, three GPUs receive
-333,334/333,333/333,333 shots, and eight receive 125,000 each.
+protein or parameter-vector parallelism. For example, four GPUs receive
+250,000 shots each, and eight receive 125,000 each.
 
 The same ten saved parameter vectors are used for every GPU count for each
 protein. These are fixed-work evaluations, not optimizer iterations or a
@@ -99,7 +99,7 @@ with explicit profiles. Their defaults are 55 proteins, 1/2/4/8 GPUs, one millio
 shots per block, and 10 complete protein energies per case. Each complete energy
 sums every partition; all blocks use the same parameter index before proceeding
 to the next. Their per-block records are additional to the full-protein timers.
-SEQ retains its full-circuit 1–8 GPU sweep. All profiles run each setting once,
+SEQ uses full circuits at the same 1/2/4/8 GPU counts. All profiles run each setting once,
 with three excluded warmups and separately stored analytic references.
 
 SIEVE-ADAPT uses a declared fixed H+Ry operator-pool circuit, with one Ry rotation

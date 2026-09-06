@@ -19,8 +19,8 @@ class ScalingTests(unittest.TestCase):
             cases = b.schedule(proteins, gpus)
         self.assertEqual(len(proteins), 55)
         self.assertEqual(len({p['sequence'] for p in proteins}), 50)
-        self.assertEqual(gpus, list(range(1, 9)))
-        self.assertEqual(len(set(cases)), 440)
+        self.assertEqual(gpus, [1, 2, 4, 8])
+        self.assertEqual(len(set(cases)), 220)
         self.assertEqual(cases, b.schedule(proteins, gpus))
         self.assertEqual(config['timed_evaluations'], 10)
         self.assertEqual(config['independent_repeats'], 1)
@@ -157,8 +157,8 @@ class ScalingTests(unittest.TestCase):
         env['VQE_SEQ_SCALING_MODE']='dry-run'
         r=subprocess.run([str(b.PROJECT/'run.sh')],env=env,check=True,capture_output=True,text=True)
         plan=json.loads(r.stdout)
-        self.assertEqual(plan['cases'],440)
-        self.assertEqual(plan['timed_evaluations'],4400)
+        self.assertEqual(plan['cases'],220)
+        self.assertEqual(plan['timed_evaluations'],2200)
         r=subprocess.run([str(b.PROJECT/'run.sh'),'unexpected'],env=env,capture_output=True,text=True)
         self.assertEqual(r.returncode,2)
 
