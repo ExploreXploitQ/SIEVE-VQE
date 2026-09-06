@@ -3,7 +3,7 @@
 
 The controller imports no CUDA-Q modules. Every trial runs in a fresh process,
 with one logical QPU spanning its assigned physical GPUs. There is no optimizer:
-each trial evaluates the same 30 parameter vectors, without early stopping.
+each trial evaluates the same 10 parameter vectors, without early stopping.
 """
 from __future__ import annotations
 
@@ -30,8 +30,10 @@ TARGET = "tensornet-mps-mqpu-shots"
 SEQUENCE = "DYLEAYGKGGVKAK"
 SIZES = [25, 36, 36]
 GPU_COUNTS = tuple(range(1, 9))
-SHOT_COUNTS = tuple(range(1000, 8001, 1000))
-EVALUATIONS, WARMUPS, REPEATS = 30, 3, 5
+SHOT_COUNTS = (1000, 2000, 4000, 8000)
+EVALUATIONS, WARMUPS, REPEATS = 10, 3, 5
+CONFIGURATION_COUNT = len(SIZES) * len(SHOT_COUNTS) * len(GPU_COUNTS)
+TRIAL_COUNT = CONFIGURATION_COUNT * REPEATS
 SCHEMA = "4jpy-block-shot-matrix-v1"
 
 
@@ -74,7 +76,7 @@ def contract():
                 timed_evaluations=EVALUATIONS, warmups=WARMUPS, repeats=REPEATS,
                 backend_mode="copy", optimizer=None, gate_noise=False,
                 scheduling_seed=20260904,
-                metric="completed evaluation-phase wall seconds / 30",
+                metric=f"completed evaluation-phase wall seconds / {EVALUATIONS}",
                 timing_scope="full observe and expectation extraction; excludes "
                              "Hamiltonian construction, warmup, validation and file I/O")
 
@@ -613,7 +615,8 @@ def summarize(root, saved, experiment, plots=False):
     complete = sum(r["completed_repeats"] == REPEATS for r in rows)
     (root / "REPORT.md").write_text(
         "# 4jpy block shot scaling\n\n"
-        f"Complete configurations: {complete}/192; five repeats of 30 evaluations each.\n\n"
+        f"Complete configurations: {complete}/{CONFIGURATION_COUNT}; "
+        f"{REPEATS} repeats of {EVALUATIONS} evaluations each.\n\n"
         "Unit: evaluation-phase wall seconds / completed energy evaluations. Timing includes "
         "full observe execution and result reduction, after three warm-ups per process. "
         "Hamiltonian preparation, analytic references, validation and file I/O are excluded.\n\n"
@@ -622,7 +625,8 @@ def summarize(root, saved, experiment, plots=False):
         "not optimizer convergence experiments.\n\n"
         "At fixed shots S: speedup = t(1,S)/t(P,S). On the S=1000P diagonal: weak efficiency = "
         "t(1,1000)/t(P,1000P). Shots/second = S/t(P,S). P times weak efficiency is a scaled-work "
-        "throughput gain, not fixed-work speedup.\n\n"
+        "throughput gain, not fixed-work speedup. With the selected shot counts, "
+        "weak-scaling points are GPUs 1, 2, 4 and 8; fixed-shot comparisons cover GPUs 1 through 8.\n\n"
         "A flat weak curve alone can reflect fixed overhead when sampling is cheap. Check "
         "same-shot speedup before claiming GPU acceleration. This is single-block shot scaling, "
         "not full SIEVE epoch scaling.\n\n"
@@ -680,13 +684,16 @@ def plot_results(root, rows):
         fig.savefig(root / f"weak_scaling.{extension}", dpi=180)
     plt.close(fig)
     fig, axes = plt.subplots(1, 3, figsize=(14, 4), constrained_layout=True)
+    shot_index = {shots: index for index, shots in enumerate(SHOT_COUNTS)}
+    gpu_index = {gpus: index for index, gpus in enumerate(GPU_COUNTS)}
     for block, ax in enumerate(axes):
-        grid = np.full((8, 8), np.nan)
+        grid = np.full((len(SHOT_COUNTS), len(GPU_COUNTS)), np.nan)
         for row in complete:
             if row["block"] == block:
-                grid[row["shots"]//1000-1, row["gpus"]-1] = row["mean_s_per_eval"]
+                grid[shot_index[row["shots"]], gpu_index[row["gpus"]]] = row["mean_s_per_eval"]
         im = ax.imshow(grid, origin="lower", aspect="auto")
-        ax.set(xticks=range(8), xticklabels=GPU_COUNTS, yticks=range(8), yticklabels=SHOT_COUNTS,
+        ax.set(xticks=range(len(GPU_COUNTS)), xticklabels=GPU_COUNTS,
+               yticks=range(len(SHOT_COUNTS)), yticklabels=SHOT_COUNTS,
                xlabel="GPUs", ylabel="Total shots", title=f"Block {block}: {SIZES[block]}q")
         fig.colorbar(im, ax=ax, label="Seconds / energy evaluation")
     fig.savefig(root / "timing_matrix.png", dpi=180)
@@ -701,8 +708,8 @@ def main():
                                PROJECT / "GPU_scaling_4jpy_block_shots_linear")).resolve()
     pool_tokens = gpu_pool_tokens()
     if mode == "dry-run":
-        print(json.dumps(dict(output=str(root), configuration=contract(), configurations=192,
-            trial_processes=192*REPEATS, timed_sample_evaluations=192*REPEATS*EVALUATIONS,
+        print(json.dumps(dict(output=str(root), configuration=contract(), configurations=CONFIGURATION_COUNT,
+            trial_processes=TRIAL_COUNT, timed_sample_evaluations=TRIAL_COUNT*EVALUATIONS,
             physical_gpu_order=pool_tokens, masks={p: pool_tokens[:p] for p in GPU_COUNTS}), indent=2))
         return
     root.mkdir(parents=True, exist_ok=True)
@@ -719,14 +726,14 @@ def main():
         saved = prepare(root, identity)
         if mode == "prepare":
             print("CPU validation passed: 25/36/36 qubits; zero crossing/dropped terms; "
-                  "30 parameter vectors per block.")
+                  f"{EVALUATIONS} parameter vectors per block.")
             return
         if mode == "summary":
             experiment = read_json(root / "experiment.json")
             if experiment["identity"] != identity:
                 raise ValueError("Provenance changed; summaries must use the original sources")
             complete = summarize(root, saved, experiment, plots=True)
-            print(f"Summaries refreshed: {complete}/192 complete configurations")
+            print(f"Summaries refreshed: {complete}/{CONFIGURATION_COUNT} complete configurations")
             return
         experiment = dict(identity=identity, identity_sha256=digest(identity), hardware=pool)
         path = root / "experiment.json"
@@ -742,16 +749,16 @@ def main():
             for index, (block, shots, gpus, repeat) in enumerate(trials(), 1):
                 directory, job = make_job(root, saved, experiment["identity_sha256"],
                                           pool, block, shots, gpus, repeat)
-                print(f"[{index}/960] block={block} ({SIZES[block]}q) shots={shots} "
-                      f"GPUs={gpus} repeat={repeat}: 30 evaluations", flush=True)
+                print(f"[{index}/{TRIAL_COUNT}] block={block} ({SIZES[block]}q) shots={shots} "
+                      f"GPUs={gpus} repeat={repeat}: {EVALUATIONS} evaluations", flush=True)
                 result = execute_trial(root, directory, job, saved["workload"]["blocks"][block], pool)
                 print(f"  {result['seconds_per_energy_evaluation']:.9f} s/evaluation", flush=True)
                 if index % 16 == 0:
                     summarize(root, saved, experiment)
         finally:
             complete = summarize(root, saved, experiment, plots=True)
-            print(f"Results: {root}; complete configurations: {complete}/192", flush=True)
-        if complete != 192:
+            print(f"Results: {root}; complete configurations: {complete}/{CONFIGURATION_COUNT}", flush=True)
+        if complete != CONFIGURATION_COUNT:
             raise RuntimeError("Experiment incomplete; rerun the launcher to resume")
 
 

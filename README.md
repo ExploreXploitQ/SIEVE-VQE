@@ -176,8 +176,9 @@ cd VQE_Docking_cudaq_tensornet-mps_sieve-vqe
 No arguments are required. This runs `./run.sh` to completion, then
 `./run_4jpy_block_shot_scaling.sh`. Both retain their default 1–8 GPU sweeps.
 The first benchmarks all proteins at 1000 shots for one optimization epoch;
-the second benchmarks each of 4jpy's three exact partitions at 1000–8000 shots,
-with 30 timed energy evaluations and five repeats per configuration.
+the second benchmarks each of 4jpy's three exact partitions at 1000, 2000,
+4000 and 8000 shots, with 10 timed energy evaluations and five repeats per
+configuration. Its weak-scaling diagonal covers 1, 2, 4 and 8 GPUs.
 
 The launcher stops if either benchmark fails. Each invocation saves separate
 complete logs for the two scripts and a `pipeline.log` under

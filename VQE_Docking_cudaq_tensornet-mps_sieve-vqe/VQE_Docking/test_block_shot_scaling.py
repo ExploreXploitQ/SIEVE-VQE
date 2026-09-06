@@ -1,5 +1,6 @@
 """CPU regression checks for scientific workload and result integrity."""
 import copy
+import csv
 import os
 from pathlib import Path
 import tempfile
@@ -39,12 +40,16 @@ class ScalingTests(unittest.TestCase):
 
     def test_full_matrix_and_repeats(self):
         cases = list(bench.trials())
-        self.assertEqual(len(cases), 960)
-        self.assertEqual(len(set(cases)), 960)
+        self.assertEqual(bench.SHOT_COUNTS, (1000, 2000, 4000, 8000))
+        self.assertEqual(bench.GPU_COUNTS, tuple(range(1, 9)))
+        self.assertEqual(len(cases), 480)
+        self.assertEqual(len(set(cases)), 480)
+        self.assertEqual(bench.CONFIGURATION_COUNT, 96)
+        self.assertEqual(bench.TRIAL_COUNT, 480)
         for repeat in range(5):
-            self.assertEqual(sum(r == repeat for _, _, _, r in cases), 192)
+            self.assertEqual(sum(r == repeat for _, _, _, r in cases), 96)
         self.assertEqual(cases, list(bench.trials()))
-        self.assertEqual(bench.EVALUATIONS, 30)
+        self.assertEqual(bench.EVALUATIONS, 10)
         self.assertEqual(bench.shot_counts(1000, 3), [334, 333, 333])
         for shots in bench.SHOT_COUNTS:
             for gpus in bench.GPU_COUNTS:
@@ -113,21 +118,21 @@ class ScalingTests(unittest.TestCase):
             experiment = dict(identity_sha256="test", hardware=[{"uuid": str(i)} for i in range(8)])
             for block in range(3):
                 bench.write_json(root / "references" / f"block_{block}" / "result.json",
-                                 {"energies": [0]*30})
+                                 {"energies": [0]*10})
 
             def synthetic_result(directory, job, block):
                 duration = job["shots"]/1000/job["gpus"]
-                return dict(actual_evaluations=30, evaluation_phase_wall_s=30*duration,
+                return dict(actual_evaluations=10, evaluation_phase_wall_s=10*duration,
                             seconds_per_energy_evaluation=duration, warmup_wall_s=0.1,
-                            driver={"process_wall_s": 30*duration+1}, energy_rmse=0,
-                            energy_errors=[0]*30,
+                            driver={"process_wall_s": 10*duration+1}, energy_rmse=0,
+                            energy_errors=[0]*10,
                             shots_per_gpu=bench.shot_counts(job["shots"], job["gpus"]))
 
             with patch.object(bench, "completed", side_effect=synthetic_result):
-                self.assertEqual(bench.summarize(root, saved, experiment, plots=True), 192)
+                self.assertEqual(bench.summarize(root, saved, experiment, plots=True), 96)
             summary = bench.read_json(root / "summary.json")
-            self.assertEqual(len(summary["rows"]), 192)
-            self.assertEqual(len(summary["status"]), 960)
+            self.assertEqual(len(summary["rows"]), 96)
+            self.assertEqual(len(summary["status"]), 480)
             for row in summary["rows"]:
                 self.assertEqual(row["same_shot_speedup"], row["gpus"])
                 if row["shots"] == row["gpus"]*1000:
@@ -135,6 +140,12 @@ class ScalingTests(unittest.TestCase):
             for name in ("matrix_summary.tsv", "weak_scaling_summary.tsv", "trial_summary.tsv",
                          "REPORT.md", "weak_scaling.png", "weak_scaling.pdf", "timing_matrix.png"):
                 self.assertGreater((root / name).stat().st_size, 0)
+            with (root / "weak_scaling_summary.tsv").open() as stream:
+                weak = list(csv.DictReader(stream, delimiter="\t"))
+            self.assertEqual(len(weak), 12)
+            self.assertEqual({(int(r["gpus"]), int(r["shots"])) for r in weak},
+                             {(1, 1000), (2, 2000), (4, 4000), (8, 8000)})
+            self.assertIn("96/96; 5 repeats of 10 evaluations", (root / "REPORT.md").read_text())
 
             def partial(directory, job, block):
                 if (job["block"], job["shots"], job["gpus"], job["repeat"]) == (0, 1000, 1, 4):
@@ -142,12 +153,12 @@ class ScalingTests(unittest.TestCase):
                 return synthetic_result(directory, job, block)
 
             with patch.object(bench, "completed", side_effect=partial):
-                self.assertEqual(bench.summarize(root, saved, experiment), 191)
+                self.assertEqual(bench.summarize(root, saved, experiment), 95)
             rows = bench.read_json(root / "summary.json")["rows"]
             self.assertTrue(all(r["weak_efficiency"] is None for r in rows
                                 if r["block"] == 0 and r["shots"] == 1000*r["gpus"]))
 
-    def test_worker_exactly_thirty_calls_and_resume_integrity(self):
+    def test_worker_exactly_ten_calls_and_resume_integrity(self):
         # Exercise the real worker/control flow with a CPU CUDA-Q test double.
         # These synthetic artifacts exist only in a TemporaryDirectory.
         with tempfile.TemporaryDirectory() as directory:
@@ -155,7 +166,7 @@ class ScalingTests(unittest.TestCase):
             plugin = root / "cudaq/lib/libnvqir-tensornet-mps-mqpu-shots.so"
             plugin.parent.mkdir(parents=True)
             plugin.write_text("CPU test plugin placeholder")
-            parameters = [[float(i)] * 250 for i in range(30)]
+            parameters = [[float(i)] * 250 for i in range(10)]
             block = dict(parameters=parameters, parameters_sha256=bench.digest(parameters),
                          terms=[["I"*25, 1.0]], hamiltonian_sha256="test-hamiltonian",
                          parameter_count=250, term_count=1, num_qubits=25)
@@ -165,7 +176,7 @@ class ScalingTests(unittest.TestCase):
             saved["workload_sha256"] = bench.digest(saved["workload"])
             bench.write_json(root / "workload.json", saved)
             ref = root / "references/block_0/result.json"
-            bench.write_json(ref, {"energies": [float(i) for i in range(30)]})
+            bench.write_json(ref, {"energies": [float(i) for i in range(10)]})
             pool = [{"uuid": "GPU-test"}]
             trial_dir, job = bench.make_job(root, saved, "identity", pool, 0, 1000, 1, 0)
             trial_dir.mkdir(parents=True)
@@ -203,7 +214,7 @@ class ScalingTests(unittest.TestCase):
                 bench.run_worker(trial_dir / "job.json")
                 result = bench.read_json(trial_dir / "worker_result.json")
                 bench.validate_worker(result, job, block)
-                self.assertEqual(len(calls), 33)
+                self.assertEqual(len(calls), 13)
                 self.assertEqual([params for params, _ in calls[3:]], parameters)
                 self.assertTrue(all(options == {"shots_count": 1000} for _, options in calls))
                 self.assertEqual(result["energy_rmse"], 0)
@@ -215,7 +226,7 @@ class ScalingTests(unittest.TestCase):
                 bench.write_json(trial_dir / "result.json", result)
                 self.assertIsNotNone(bench.completed(trial_dir, job, block))
                 bad = copy.deepcopy(result)
-                bad["actual_evaluations"] = 29
+                bad["actual_evaluations"] = 9
                 with self.assertRaises(ValueError):
                     bench.validate_worker(bad, job, block)
                 result["seconds_per_energy_evaluation"] *= 2
