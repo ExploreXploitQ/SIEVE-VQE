@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.log
+/GPU_scaling_*/
+/VQE_Docking/Result/process_data/
+/VQE_Docking/QDockBank_/
+/VQE_Docking/docking_validation/
+/VQE_Docking/execution_time_log.txt
+/VQE_Docking/*rmsd*.csv
