@@ -173,18 +173,34 @@ cd VQE_Docking_cudaq_tensornet-mps_sieve-vqe
 ./run_all_scaling.sh
 ```
 
-No arguments are required. This runs `./run.sh` to completion, then
-`./run_4jpy_block_shot_scaling.sh`. Both retain their default 1–8 GPU sweeps.
-The first benchmarks all proteins at 1000 shots for one optimization epoch;
-the second benchmarks each of 4jpy's three exact partitions at 1000, 2000,
-4000 and 8000 shots, with 10 timed energy evaluations and five repeats per
-configuration. Its weak-scaling diagonal covers 1, 2, 4 and 8 GPUs.
+No arguments are required. This runs `./run.sh`, then
+`./run_4jpy_block_shot_scaling.sh`.
 
-The launcher stops if either benchmark fails. Each invocation saves separate
-complete logs for the two scripts and a `pipeline.log` under
-`GPU_scaling_pipeline_logs/`. Scientific results remain in each benchmark's
-usual output directory. See [energy timing and validation](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/EPOCH_SCALING_VALIDATION.md)
-and the [4jpy benchmark contract](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/BLOCK_SHOT_SCALING.md).
+The first now measures **10 fixed complete-protein energies** for all 55
+proteins at 1,000,000 shots and 1/2/4/8 GPUs (220 cases, one run each).
+Each complete energy sums all lossless partition energies. For 4jpy this
+means ten calls per partition, thirty block calls total. It does not invoke
+COBYLA. The original optimizer driver is `run_optimization_scaling.sh`.
+
+The second measures each 4jpy partition separately at 1M/2M/4M/8M shots and
+1/2/4/8 GPUs: 48 cases, ten fixed evaluations each, no repeated runs and no
+block concurrency. The weak-scaling diagonal keeps one million shots per GPU.
+Both benchmarks retain three excluded warmups, separate analytic references,
+complete logs and timing records, and use new output directories.
+
+SEQ-VQE's `run.sh` uses one million shots and ten fixed full-circuit evaluations
+at 1–8 GPUs. SIEVE-ADAPT-VQE's `run.sh` uses one million shots and ten fixed
+complete-protein energies at 1/2/4/8 GPUs, with a declared H+Ry operator-pool
+circuit. This ADAPT profile does not perform adaptive operator selection.
+All fixed-energy launchers share the engine in the SEQ-VQE project; keep the
+sibling directories together. They measure energy-evaluation scaling rather
+than optimization/convergence speed.
+
+The pipeline stops on failure and saves separate logs under
+`GPU_scaling_pipeline_logs/`. Earlier results are preserved. See
+[fixed SIEVE timings](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/EPOCH_SCALING_VALIDATION.md),
+[isolated block benchmark](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/BLOCK_SHOT_SCALING.md),
+and [fixed ADAPT profile](VQE_Docking_cudaq_tensornet-mps_sieve-adapt-vqe/README_GPU_SCALING.md).
 
 ## Implementation map
 

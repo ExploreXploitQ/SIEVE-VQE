@@ -29,12 +29,13 @@ PROJECT = APP.parent
 TARGET = "tensornet-mps-mqpu-shots"
 SEQUENCE = "DYLEAYGKGGVKAK"
 SIZES = [25, 36, 36]
-GPU_COUNTS = tuple(range(1, 9))
-SHOT_COUNTS = (1000, 2000, 4000, 8000)
-EVALUATIONS, WARMUPS, REPEATS = 10, 3, 5
+GPU_COUNTS = (1, 2, 4, 8)
+SHOT_COUNTS = (1_000_000, 2_000_000, 4_000_000, 8_000_000)
+WEAK_BASE_SHOTS = 1_000_000
+EVALUATIONS, WARMUPS, REPEATS = 10, 3, 1
 CONFIGURATION_COUNT = len(SIZES) * len(SHOT_COUNTS) * len(GPU_COUNTS)
 TRIAL_COUNT = CONFIGURATION_COUNT * REPEATS
-SCHEMA = "4jpy-block-shot-matrix-v1"
+SCHEMA = "4jpy-block-shot-matrix-v2"
 
 
 def now():
@@ -69,6 +70,7 @@ def read_json(path):
 def contract():
     return dict(schema=SCHEMA, protein="4jpy", sequence=SEQUENCE, block_sizes=SIZES,
                 gpu_counts=list(GPU_COUNTS), shot_counts=list(SHOT_COUNTS),
+                weak_scaling_base_shots=WEAK_BASE_SHOTS,
                 target=TARGET, ansatz="EfficientSU2", entanglement="linear",
                 reps=4, su2_gates=["ry", "rz"], max_bond=16,
                 abs_cutoff=1e-12, relative_cutoff=1e-12,
@@ -522,13 +524,12 @@ def execute_trial(root, directory, job, block, pool):
 
 def timing_statistics(values):
     mean = statistics.mean(values)
-    deviation = statistics.stdev(values) if len(values) > 1 else 0.0
-    # Student-t, df=4: 95% interval across five independent trial means.
-    margin = 2.776445105*deviation/math.sqrt(REPEATS) if len(values) == REPEATS else None
+    deviation = statistics.stdev(values) if len(values) > 1 else None
+    # One independent run cannot estimate run-to-run timing uncertainty.
+    # Retain nullable columns so downstream readers keep the same field names.
     return dict(mean_s_per_eval=mean, median_s_per_eval=statistics.median(values),
                 repeat_stddev_s=deviation,
-                ci95_low_s=max(0.0, mean-margin) if margin is not None else None,
-                ci95_high_s=mean+margin if margin is not None else None)
+                ci95_low_s=None, ci95_high_s=None)
 
 
 def scaling_metrics(rows):
@@ -545,8 +546,8 @@ def scaling_metrics(rows):
         if baseline:
             speedup = baseline["mean_s_per_eval"]/row["mean_s_per_eval"]
             row.update(same_shot_speedup=speedup, strong_efficiency=speedup/row["gpus"])
-        if row["shots"] == 1000*row["gpus"]:
-            baseline = lookup.get((row["block"], 1000, 1))
+        if row["shots"] == WEAK_BASE_SHOTS*row["gpus"]:
+            baseline = lookup.get((row["block"], WEAK_BASE_SHOTS, 1))
             if baseline:
                 efficiency = baseline["mean_s_per_eval"]/row["mean_s_per_eval"]
                 row.update(weak_efficiency=efficiency,
@@ -605,7 +606,7 @@ def summarize(root, saved, experiment, plots=False):
               "scaled_shot_throughput_gain", "energy_rmse"]
     write_tsv(root / "matrix_summary.tsv", rows, fields)
     write_tsv(root / "weak_scaling_summary.tsv",
-              [r for r in rows if r["shots"] == 1000*r["gpus"]], fields)
+              [r for r in rows if r["shots"] == WEAK_BASE_SHOTS*r["gpus"]], fields)
     write_tsv(root / "trial_summary.tsv", trial_rows,
               ["block", "block_qubits", "shots", "gpus", "repeat", "actual_evaluations",
                "evaluation_phase_wall_s", "seconds_per_energy_evaluation", "warmup_wall_s",
@@ -616,21 +617,22 @@ def summarize(root, saved, experiment, plots=False):
     (root / "REPORT.md").write_text(
         "# 4jpy block shot scaling\n\n"
         f"Complete configurations: {complete}/{CONFIGURATION_COUNT}; "
-        f"{REPEATS} repeats of {EVALUATIONS} evaluations each.\n\n"
+        f"one run of {EVALUATIONS} timed evaluations per configuration; no repeats.\n\n"
         "Unit: evaluation-phase wall seconds / completed energy evaluations. Timing includes "
         "full observe execution and result reduction, after three warm-ups per process. "
         "Hamiltonian preparation, analytic references, validation and file I/O are excluded.\n\n"
         "Complete I/Z block Hamiltonians; linear EfficientSU2, four repetitions, bond cap 16; "
         "identical parameter sequences across the matrix. These are fixed evaluation workloads, "
         "not optimizer convergence experiments.\n\n"
-        "At fixed shots S: speedup = t(1,S)/t(P,S). On the S=1000P diagonal: weak efficiency = "
-        "t(1,1000)/t(P,1000P). Shots/second = S/t(P,S). P times weak efficiency is a scaled-work "
+        f"At fixed shots S: speedup = t(1,S)/t(P,S). On the S={WEAK_BASE_SHOTS}P diagonal: "
+        f"weak efficiency = t(1,{WEAK_BASE_SHOTS})/t(P,{WEAK_BASE_SHOTS}P). "
+        "Shots/second = S/t(P,S). P times weak efficiency is a scaled-work "
         "throughput gain, not fixed-work speedup. With the selected shot counts, "
-        "weak-scaling points are GPUs 1, 2, 4 and 8; fixed-shot comparisons cover GPUs 1 through 8.\n\n"
+        f"both weak-scaling points and fixed-shot comparisons use GPUs {', '.join(map(str, GPU_COUNTS))}.\n\n"
         "A flat weak curve alone can reflect fixed overhead when sampling is cheap. Check "
         "same-shot speedup before claiming GPU acceleration. This is single-block shot scaling, "
         "not full SIEVE epoch scaling.\n\n"
-        "Error bars: Student-t 95% intervals across five trial means, describing timing variability. "
+        "One independent run per configuration: no repeat-based error bars or confidence intervals. "
         "Energy RMSE is relative to analytic expectations at the same parameter vectors.\n")
     if plots:
         plot_results(root, rows)
@@ -665,19 +667,18 @@ def plot_results(root, rows):
         plt.close(fig)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), constrained_layout=True)
     for block in range(3):
-        points = sorted([r for r in complete if r["block"] == block and r["shots"] == 1000*r["gpus"]],
+        points = sorted([r for r in complete if r["block"] == block and r["shots"] == WEAK_BASE_SHOTS*r["gpus"]],
                         key=lambda r: r["gpus"])
-        axes[0].errorbar([r["gpus"] for r in points], [r["mean_s_per_eval"] for r in points],
-                         yerr=[r["ci95_high_s"]-r["mean_s_per_eval"] for r in points],
-                         fmt="o-", capsize=3, label=f"Block {block} ({SIZES[block]}q)")
+        axes[0].plot([r["gpus"] for r in points], [r["mean_s_per_eval"] for r in points],
+                     "o-", label=f"Block {block} ({SIZES[block]}q)")
         efficient = [r for r in points if r["weak_efficiency"] is not None]
         axes[1].plot([r["gpus"] for r in efficient], [100*r["weak_efficiency"] for r in efficient],
                      "o-", label=f"Block {block} ({SIZES[block]}q)")
-    axes[0].set_ylabel("Seconds / energy evaluation (95% CI)")
+    axes[0].set_ylabel("Seconds / energy evaluation (one run)")
     axes[1].set_ylabel("Weak efficiency (%)")
     axes[1].axhline(100, color="black", linestyle="--")
     for ax in axes:
-        ax.set(xlabel="GPUs; total shots = 1000 × GPUs", xticks=GPU_COUNTS)
+        ax.set(xlabel=f"GPUs; total shots = {WEAK_BASE_SHOTS:,} × GPUs", xticks=GPU_COUNTS)
         ax.grid(alpha=.25)
         ax.legend()
     for extension in ("png", "pdf"):
@@ -705,7 +706,7 @@ def main():
     if mode not in {"run", "dry-run", "prepare", "summary"}:
         raise ValueError("VQE_BLOCK_SCALING_MODE must be run, dry-run, prepare, or summary")
     root = Path(os.environ.get("VQE_BLOCK_SCALING_ROOT",
-                               PROJECT / "GPU_scaling_4jpy_block_shots_linear")).resolve()
+                               PROJECT / "GPU_scaling_4jpy_block_shots_linear_1000000_to_8000000_single_run")).resolve()
     pool_tokens = gpu_pool_tokens()
     if mode == "dry-run":
         print(json.dumps(dict(output=str(root), configuration=contract(), configurations=CONFIGURATION_COUNT,
@@ -750,7 +751,7 @@ def main():
                 directory, job = make_job(root, saved, experiment["identity_sha256"],
                                           pool, block, shots, gpus, repeat)
                 print(f"[{index}/{TRIAL_COUNT}] block={block} ({SIZES[block]}q) shots={shots} "
-                      f"GPUs={gpus} repeat={repeat}: {EVALUATIONS} evaluations", flush=True)
+                      f"GPUs={gpus}: one run, {EVALUATIONS} timed evaluations", flush=True)
                 result = execute_trial(root, directory, job, saved["workload"]["blocks"][block], pool)
                 print(f"  {result['seconds_per_energy_evaluation']:.9f} s/evaluation", flush=True)
                 if index % 16 == 0:

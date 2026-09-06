@@ -1,7 +1,10 @@
 """Exercise the actual shell validator with a recorded 3-GPU result.
 
 The fixture is the 2026-09-05 3ckz run on physical GPUs 5,6,7: one epoch,
-92 objective evaluations. Temporary ancillary files cover the driver's file
+92 objective evaluations. Its shot fields are adapted in memory to the new
+million-shot contract; the resulting records are synthetic validation inputs,
+not million-shot GPU measurements. The original fixture is unchanged.
+Temporary ancillary files cover the driver's file
 and provenance checks; these CPU tests never launch CUDA-Q or access a GPU.
 Set JQ_BINARY to test another jq version without changing the system jq.
 """
@@ -22,7 +25,7 @@ import unittest
 
 
 APP = Path(__file__).resolve().parent
-DRIVER = APP.parent / "run.sh"
+DRIVER = APP.parent / "run_optimization_scaling.sh"
 FIXTURE = APP / "test_data" / "epoch_scaling_3ckz_3gpu.json"
 JQ = shutil.which(os.environ.get("JQ_BINARY", "jq"))
 
@@ -99,7 +102,7 @@ class EpochValidatorTests(unittest.TestCase):
         self.project = self.root / "project"
         self.app = self.project / "VQE_Docking"
         self.app.mkdir(parents=True)
-        self.driver = self.project / "run.sh"
+        self.driver = self.project / DRIVER.name
         self.source = DRIVER.read_text()
         self.driver.write_text(self.source)
         self.driver.chmod(0o755)
@@ -132,6 +135,11 @@ class EpochValidatorTests(unittest.TestCase):
         self.result.mkdir(parents=True)
         self.summary = self.result / "stage_summary.json"
         self.data = json.loads(FIXTURE.read_text())
+        self.data["final_shots"] = 1000000
+        for block in self.data["block_hamiltonian_batches"]:
+            block["shots_per_qpu"] = [1000000]
+            block["statistical_shots_per_term"] = 1000000
+            block["aggregate_qpu_shots"] = 1000000
         self.summary.write_text(json.dumps(self.data))
         ancillary = {
             "System_Energy/energy_list_3ckz.txt": "14.2225\n7.3125\n",
@@ -144,7 +152,7 @@ class EpochValidatorTests(unittest.TestCase):
             p.parent.mkdir(exist_ok=True)
             p.write_text(content)
         (self.result / "COMPLETED.json").write_text(json.dumps({
-            "metadata": {"protein_id": "3ckz", "strategy": "sieve_vqe_linear", "shots": 1000, "num_qubits": 7},
+            "metadata": {"protein_id": "3ckz", "strategy": "sieve_vqe_linear", "shots": 1000000, "num_qubits": 7},
             "details": {
                 "energy_file": "System_Energy/energy_list_3ckz.txt",
                 "params_file": "Optimized_Parameters/final_params_3ckz.npy",
@@ -198,17 +206,33 @@ class EpochValidatorTests(unittest.TestCase):
         content = re.sub(r"(?m)^source_fingerprint=.*$", "source_fingerprint=" + source_hash, content)
         self.config.write_text(content)
 
-    def test_real_gpu_result_is_complete_and_produces_summary_rows(self):
+    def test_recorded_structure_with_synthetic_shot_budget_produces_summary_rows(self):
         self.assertEqual(self.refresh()["status"], "complete")
         with (self.output / "epoch_scaling_summary.tsv").open() as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["aggregate_objective_evaluations"], "92")
         self.assertEqual(rows[0]["runtime_block_sizes"], "2/3/2")
+        self.assertEqual(rows[0]["shots"], "1000000")
         with (self.output / "block_scaling_summary.tsv").open() as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         self.assertEqual([int(r["actual_objective_evaluations"]) for r in rows], [30, 32, 30])
         self.assertTrue(all(r["average_energy_evaluation_time_s"] == "" for r in rows))
+
+    def test_old_thousand_shot_result_is_not_reused(self):
+        self.summary.write_text(FIXTURE.read_text())
+        self.assertEqual(self.refresh()["status"], "incomplete_or_config_mismatch")
+
+    def test_default_dry_run_selects_million_shots_and_four_gpu_counts(self):
+        env = dict(self.env, VQE_BENCHMARK_DRY_RUN="1", VQE_VISIBLE_GPUS="0,1,2,3,4,5,6,7")
+        env.pop("VQE_BENCHMARK_GPU_COUNTS")
+        run = subprocess.run(["bash", str(self.driver)], env=env, cwd=self.project,
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("GPU counts: 1,2,4,8; total cases: 4", run.stdout)
+        self.assertIn("shots=1000000", run.stdout)
+        cases = [line.split("\t") for line in run.stdout.splitlines() if line.startswith("3ckz\t")]
+        self.assertEqual([r[3] for r in cases], ["1 GPU(s)", "2 GPU(s)", "4 GPU(s)", "8 GPU(s)"])
 
     def test_direct_call_averages_are_exported_for_blocks_and_epoch(self):
         data = add_synthetic_call_timings(copy.deepcopy(self.data))
@@ -271,7 +295,7 @@ class EpochValidatorTests(unittest.TestCase):
             ("wrong_budget", lambda d: d.update(block_maxiter=20)),
         ]
         args = [JQ, "-e", "--arg", "strategy", "sieve_vqe_linear", "--arg", "target", "tensornet-mps-mqpu-shots",
-                "--arg", "gpu_mask", "5,6,7", "--argjson", "shots", "1000", "--argjson", "gpu_count", "3", "--argjson", "qubits", "7", expression]
+                "--arg", "gpu_mask", "5,6,7", "--argjson", "shots", "1000000", "--argjson", "gpu_count", "3", "--argjson", "qubits", "7", expression]
         for label, mutate in mutations:
             with self.subTest(label=label):
                 data = copy.deepcopy(self.data)

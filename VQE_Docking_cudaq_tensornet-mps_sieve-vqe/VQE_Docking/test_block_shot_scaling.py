@@ -38,16 +38,16 @@ class ScalingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bench.canonicalize([term])
 
-    def test_full_matrix_and_repeats(self):
+    def test_full_matrix_has_one_run_per_setting(self):
         cases = list(bench.trials())
-        self.assertEqual(bench.SHOT_COUNTS, (1000, 2000, 4000, 8000))
-        self.assertEqual(bench.GPU_COUNTS, tuple(range(1, 9)))
-        self.assertEqual(len(cases), 480)
-        self.assertEqual(len(set(cases)), 480)
-        self.assertEqual(bench.CONFIGURATION_COUNT, 96)
-        self.assertEqual(bench.TRIAL_COUNT, 480)
-        for repeat in range(5):
-            self.assertEqual(sum(r == repeat for _, _, _, r in cases), 96)
+        self.assertEqual(bench.SHOT_COUNTS, (1000000, 2000000, 4000000, 8000000))
+        self.assertEqual(bench.GPU_COUNTS, (1, 2, 4, 8))
+        self.assertEqual(len(cases), 48)
+        self.assertEqual(len(set(cases)), 48)
+        self.assertEqual(bench.CONFIGURATION_COUNT, 48)
+        self.assertEqual(bench.TRIAL_COUNT, 48)
+        self.assertEqual(bench.REPEATS, 1)
+        self.assertEqual({r for _, _, _, r in cases}, {0})
         self.assertEqual(cases, list(bench.trials()))
         self.assertEqual(bench.EVALUATIONS, 10)
         self.assertEqual(bench.shot_counts(1000, 3), [334, 333, 333])
@@ -58,19 +58,34 @@ class ScalingTests(unittest.TestCase):
                 self.assertLessEqual(max(counts)-min(counts), 1)
 
     def test_weak_efficiency_is_not_same_shot_acceleration(self):
-        rows = [dict(block=0, shots=s, gpus=p, completed_repeats=5,
+        rows = [dict(block=0, shots=s, gpus=p, completed_repeats=1,
                      mean_s_per_eval=t) for s, p, t in
-                [(1000, 1, 10), (8000, 1, 10), (8000, 8, 10)]]
+                [(1000000, 1, 10), (8000000, 1, 10), (8000000, 8, 10)]]
         bench.scaling_metrics(rows)
         last = rows[-1]
         self.assertEqual(last["weak_efficiency"], 1)
         self.assertEqual(last["scaled_shot_throughput_gain"], 8)
         self.assertEqual(last["same_shot_speedup"], 1)
         self.assertEqual(last["strong_efficiency"], .125)
-        rows[1]["completed_repeats"] = 4
+        rows[1]["completed_repeats"] = 0
         bench.scaling_metrics(rows)
         self.assertIsNone(last["same_shot_speedup"])
         self.assertEqual(last["weak_efficiency"], 1)
+
+    def test_old_thousand_shot_diagonal_is_not_new_weak_scaling(self):
+        rows = [dict(block=0, shots=s, gpus=p, completed_repeats=1,
+                     mean_s_per_eval=10) for s, p in [(1000, 1), (8000, 8)]]
+        bench.scaling_metrics(rows)
+        self.assertTrue(all(r["weak_efficiency"] is None for r in rows))
+
+    def test_eight_million_shot_native_trace(self):
+        log = "shared diagonal sampling: 69 terms, 8000000 total shots, 8 physical GPU shot shards\n"
+        log += "\n".join(f"worker {i}: CUDA device {i}, 1000000 shots, 69 shared terms"
+                         for i in range(8))
+        evidence = bench.backend_trace(log, 8, 8000000, 69)
+        self.assertEqual([w["shots"] for w in evidence["workers"]], [1000000]*8)
+        with self.assertRaises(ValueError):
+            bench.backend_trace(log.replace("1000000 shots", "1000 shots", 1), 8, 8000000, 69)
 
     def test_native_trace_must_confirm_shots_not_terms(self):
         log = "shared diagonal sampling: 69 terms, 1000 total shots, 3 physical GPU shot shards\n"
@@ -121,7 +136,7 @@ class ScalingTests(unittest.TestCase):
                                  {"energies": [0]*10})
 
             def synthetic_result(directory, job, block):
-                duration = job["shots"]/1000/job["gpus"]
+                duration = job["shots"]/1000000/job["gpus"]
                 return dict(actual_evaluations=10, evaluation_phase_wall_s=10*duration,
                             seconds_per_energy_evaluation=duration, warmup_wall_s=0.1,
                             driver={"process_wall_s": 10*duration+1}, energy_rmse=0,
@@ -129,14 +144,19 @@ class ScalingTests(unittest.TestCase):
                             shots_per_gpu=bench.shot_counts(job["shots"], job["gpus"]))
 
             with patch.object(bench, "completed", side_effect=synthetic_result):
-                self.assertEqual(bench.summarize(root, saved, experiment, plots=True), 96)
+                self.assertEqual(bench.summarize(root, saved, experiment, plots=True), 48)
             summary = bench.read_json(root / "summary.json")
-            self.assertEqual(len(summary["rows"]), 96)
-            self.assertEqual(len(summary["status"]), 480)
+            self.assertEqual(len(summary["rows"]), 48)
+            self.assertEqual(len(summary["status"]), 48)
             for row in summary["rows"]:
                 self.assertEqual(row["same_shot_speedup"], row["gpus"])
-                if row["shots"] == row["gpus"]*1000:
+                self.assertIsNone(row["repeat_stddev_s"])
+                self.assertIsNone(row["ci95_low_s"])
+                self.assertIsNone(row["ci95_high_s"])
+                if row["shots"] == row["gpus"]*1000000:
                     self.assertEqual(row["weak_efficiency"], 1)
+                else:
+                    self.assertIsNone(row["weak_efficiency"])
             for name in ("matrix_summary.tsv", "weak_scaling_summary.tsv", "trial_summary.tsv",
                          "REPORT.md", "weak_scaling.png", "weak_scaling.pdf", "timing_matrix.png"):
                 self.assertGreater((root / name).stat().st_size, 0)
@@ -144,19 +164,20 @@ class ScalingTests(unittest.TestCase):
                 weak = list(csv.DictReader(stream, delimiter="\t"))
             self.assertEqual(len(weak), 12)
             self.assertEqual({(int(r["gpus"]), int(r["shots"])) for r in weak},
-                             {(1, 1000), (2, 2000), (4, 4000), (8, 8000)})
-            self.assertIn("96/96; 5 repeats of 10 evaluations", (root / "REPORT.md").read_text())
+                             {(1, 1000000), (2, 2000000), (4, 4000000), (8, 8000000)})
+            self.assertIn("48/48; one run of 10 timed evaluations", (root / "REPORT.md").read_text())
+            self.assertIn("t(1,1000000)/t(P,1000000P)", (root / "REPORT.md").read_text())
 
             def partial(directory, job, block):
-                if (job["block"], job["shots"], job["gpus"], job["repeat"]) == (0, 1000, 1, 4):
+                if (job["block"], job["shots"], job["gpus"], job["repeat"]) == (0, 1000000, 1, 0):
                     return None
                 return synthetic_result(directory, job, block)
 
             with patch.object(bench, "completed", side_effect=partial):
-                self.assertEqual(bench.summarize(root, saved, experiment), 95)
+                self.assertEqual(bench.summarize(root, saved, experiment), 47)
             rows = bench.read_json(root / "summary.json")["rows"]
             self.assertTrue(all(r["weak_efficiency"] is None for r in rows
-                                if r["block"] == 0 and r["shots"] == 1000*r["gpus"]))
+                                if r["block"] == 0 and r["shots"] == 1000000*r["gpus"]))
 
     def test_worker_exactly_ten_calls_and_resume_integrity(self):
         # Exercise the real worker/control flow with a CPU CUDA-Q test double.
@@ -178,7 +199,7 @@ class ScalingTests(unittest.TestCase):
             ref = root / "references/block_0/result.json"
             bench.write_json(ref, {"energies": [float(i) for i in range(10)]})
             pool = [{"uuid": "GPU-test"}]
-            trial_dir, job = bench.make_job(root, saved, "identity", pool, 0, 1000, 1, 0)
+            trial_dir, job = bench.make_job(root, saved, "identity", pool, 0, 1000000, 1, 0)
             trial_dir.mkdir(parents=True)
             bench.write_json(trial_dir / "job.json", job)
             calls = []
@@ -216,10 +237,10 @@ class ScalingTests(unittest.TestCase):
                 bench.validate_worker(result, job, block)
                 self.assertEqual(len(calls), 13)
                 self.assertEqual([params for params, _ in calls[3:]], parameters)
-                self.assertTrue(all(options == {"shots_count": 1000} for _, options in calls))
+                self.assertTrue(all(options == {"shots_count": 1000000} for _, options in calls))
                 self.assertEqual(result["energy_rmse"], 0)
                 (trial_dir / "run.log").write_text("single GPU test\n")
-                result["backend_evidence"] = bench.backend_trace("", 1, 1000, 1)
+                result["backend_evidence"] = bench.backend_trace("", 1, 1000000, 1)
                 result["driver"] = {"returncode": 0,
                                    "log_sha256": bench.file_digest(trial_dir / "run.log")}
                 result["payload_sha256"] = bench.digest(result)

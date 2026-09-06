@@ -24,14 +24,20 @@ import threading
 import time
 from datetime import datetime, timezone
 
-APP = Path(__file__).resolve().parent
+CORE_APP = Path(__file__).resolve().parent
+PROFILE = os.environ.get("VQE_FIXED_SCALING_PROFILE", "seq-vqe")
+if PROFILE not in {"seq-vqe", "sieve-vqe", "sieve-adapt-vqe"}:
+    raise ValueError("Unknown fixed energy benchmark profile")
+APP = CORE_APP.parent.parent / f"VQE_Docking_cudaq_tensornet-mps_{PROFILE}" / "VQE_Docking"
 PROJECT = APP.parent
-CATALOG = APP / "protein_scaling_catalog.json"
+CATALOG = CORE_APP / "protein_scaling_catalog.json"
 TARGET = "tensornet-mps-mqpu-shots"
-SHOTS, EVALUATIONS, WARMUPS, REPS = 1000, 10, 3, 4
-GPU_COUNTS = tuple(range(1, 9))
-SCHEMA = "seq-protein-shot-scaling-v1"
+SHOTS, EVALUATIONS, WARMUPS, REPS = 1_000_000, 10, 3, 4
+GPU_COUNTS = tuple(range(1, 9)) if PROFILE == "seq-vqe" else (1, 2, 4, 8)
+SCHEMA = f"{PROFILE}-fixed-protein-energy-v2"
 SCHEDULE_SEED = 20260906
+DEFAULT_OUTPUT = f"GPU_scaling_{PROFILE.replace('-', '_')}_1000000shots_10fixed"
+import fixed_partition_energy as partition
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -123,7 +129,7 @@ def selection():
         if len(set(ids)) != len(ids) or any(p not in known for p in ids):
             raise ValueError("Unknown or duplicate VQE_SEQ_SCALING_PROTEINS")
         proteins = [known[p] for p in ids]
-    raw = os.environ.get("VQE_SEQ_SCALING_GPU_COUNTS", "1,2,3,4,5,6,7,8")
+    raw = os.environ.get("VQE_SEQ_SCALING_GPU_COUNTS", ",".join(map(str, GPU_COUNTS)))
     gpus = [int(x) for x in raw.split(",")]
     if len(set(gpus)) != len(gpus) or not set(gpus) <= set(GPU_COUNTS) or 1 not in gpus:
         raise ValueError("GPU counts must be distinct values from 1 to 8, including baseline 1")
@@ -131,14 +137,19 @@ def selection():
 
 
 def contract(proteins, gpus):
-    return dict(schema=SCHEMA, proteins=proteins, gpu_counts=gpus,
-                shots=SHOTS, target=TARGET, entanglement="linear", reps=REPS,
-                su2_gates=["ry", "rz"], skip_unentangled_qubits=False,
+    return dict(schema=SCHEMA, profile=PROFILE, proteins=proteins, gpu_counts=gpus,
+                shots=SHOTS, target=TARGET, entanglement="product" if PROFILE == "sieve-adapt-vqe" else "linear",
+                reps=1 if PROFILE == "sieve-adapt-vqe" else REPS,
+                su2_gates=["ry"] if PROFILE == "sieve-adapt-vqe" else ["ry", "rz"], skip_unentangled_qubits=False,
                 timed_evaluations=EVALUATIONS, warmup_evaluations=WARMUPS,
-                independent_repeats=1, optimizer=None, partitioning=False,
-                logical_qpus=1, backend_mode="copy", gate_noise=False,
+                independent_repeats=1, optimizer=None, partitioning=PROFILE != "seq-vqe",
+                evaluation_unit="complete protein energy; sum all partition energies at matching parameters",
+                circuit_policy="fixed ADAPT-pool H+Ry circuit; no adaptive selection" if PROFILE == "sieve-adapt-vqe" else "fixed EfficientSU2",
+                logical_qpus=1 if PROFILE == "seq-vqe" else "one per physical GPU; block primaries used",
+                backend_mode="copy", gate_noise=False,
                 measurement_seed=0, parameter_seed=0, scheduling_seed=SCHEDULE_SEED,
-                max_bond="min(16, 2**(qubits//2))", abs_cutoff=1e-12,
+                max_bond=(1 if PROFILE == "sieve-adapt-vqe" else
+                          16 if PROFILE == "sieve-vqe" else "min(16, 2**(qubits//2))"), abs_cutoff=1e-12,
                 relative_cutoff=1e-12,
                 primary_metric="sum of synchronous energy-call durations / 10",
                 timing_scope="observe through expectation extraction; excludes warmups, "
@@ -149,6 +160,8 @@ def provenance():
     install = Path(os.environ["CUDAQ_LOCAL"]).resolve()
     backend = Path(os.environ["CUDAQ_CUSTOM_BACKEND"]).resolve()
     files = dict(launcher=PROJECT / "run.sh", benchmark=Path(__file__), catalog=CATALOG,
+                 partition_benchmark=CORE_APP / "fixed_partition_energy.py",
+                 shared_launcher=CORE_APP.parent / "run.sh",
                  shots_plugin=install / "cudaq/lib/libnvqir-tensornet-mps-mqpu-shots.so",
                  backend_source=backend / "simulator_mps_dist.cu",
                  mps_source=backend / "sharded_mps.cuh")
@@ -210,6 +223,8 @@ def prepare(root, identity):
                         max_bond=min(16, 1 << (n//2)), partitioning=False,
                         ground_energy=item["ground_energy"],
                         hamiltonian_preparation_wall_s=time.perf_counter()-started)
+        if PROFILE != "seq-vqe":
+            workload = partition.prepare_workload(workload, PROFILE, EVALUATIONS, digest)
         workloads[item["protein_id"]] = workload
         print(f"Prepared {item['protein_id']}: {n} qubits, {len(terms)} terms, "
               f"{EVALUATIONS} parameter vectors, full Hamiltonian verified", flush=True)
@@ -256,6 +271,8 @@ def child_environment(uuids, workload):
                CUDAQ_MPS_MAX_BOND=str(workload["max_bond"]), CUDAQ_MPS_ABS_CUTOFF="1e-12",
                CUDAQ_MPS_RELATIVE_CUTOFF="1e-12", CUDAQ_MPS_EXPECT_HOST="0",
                VQE_CUDAQ_TARGET=TARGET, PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1")
+    if workload.get("partitioning"):
+        env.update(partition.environment(workload, len(uuids)))
     return env
 
 
@@ -291,6 +308,8 @@ def run_worker(job_path):
             or saved["identity_sha256"] != job["identity_sha256"]):
         raise ValueError("Worker workload/configuration hash mismatch")
     w = saved["workloads"][job["protein_id"]]
+    if w.get("partitioning"):
+        return partition.run_worker(job, w, sys.modules[__name__])
     print(f"Worker {job['kind']}: {job['protein_id']}, full {w['num_qubits']}-qubit "
           f"circuit, {job['gpus']} GPUs, {job['shots']} shots", flush=True)
     import cudaq
@@ -379,6 +398,8 @@ def run_worker(job_path):
 
 
 def validate_worker(r, job, w):
+    if w.get("partitioning"):
+        return partition.validate_worker(r, job, w, sys.modules[__name__])
     expected = dict(job_sha256=digest(job), kind=job["kind"], protein_id=job["protein_id"],
                     target=TARGET, logical_qpus=1, physical_gpus=job["gpus"],
                     visible_gpu_uuids=job["gpu_uuids"], num_qubits=w["num_qubits"],
@@ -430,6 +451,11 @@ def validate_worker(r, job, w):
             raise ValueError("Inconsistent energy error statistics")
 
 
+def worker_backend_trace(log, gpus, w, result):
+    if w.get("partitioning"):
+        return partition.backend_trace(log, gpus, w, result)
+    return backend_trace(log, gpus, SHOTS, w["term_count"])
+
 def completed(directory, job, w):
     try:
         r = read_json(directory / "result.json")
@@ -444,7 +470,7 @@ def completed(directory, job, w):
             if file_digest(directory / name) != driver[key]:
                 return None
         if job["kind"] == "sample":
-            evidence = backend_trace((directory / "run.log").read_text(), job["gpus"], SHOTS, w["term_count"])
+            evidence = worker_backend_trace((directory / "run.log").read_text(), job["gpus"], w, r)
             if r["backend_evidence"] != evidence:
                 return None
         return r
@@ -548,8 +574,8 @@ def execute_trial(root, directory, job, w, pool):
         r = read_json(directory / "worker_result.json")
         validate_worker(r, job, w)
         if job["kind"] == "sample":
-            r["backend_evidence"] = backend_trace((directory / "run.log").read_text(),
-                                                   job["gpus"], SHOTS, w["term_count"])
+            r["backend_evidence"] = worker_backend_trace((directory / "run.log").read_text(),
+                                                       job["gpus"], w, r)
         driver["circuit_sha256"] = file_digest(directory / "circuit.mlir")
         write_json(directory / "driver.json", driver)
         r["driver"] = driver
@@ -580,7 +606,7 @@ def summarize(root, saved, experiment, plots=False):
     if (experiment["identity_sha256"] != digest(experiment["identity"])
             or saved["identity_sha256"] != experiment["identity_sha256"]):
         raise ValueError("Recorded experiment/workload identity mismatch")
-    rows, evaluations, statuses = [], [], []
+    rows, evaluations, statuses, block_evaluations = [], [], [], []
     config = experiment["identity"]["configuration"]
     for protein in config["proteins"]:
         pid = protein["protein_id"]
@@ -600,7 +626,7 @@ def summarize(root, saved, experiment, plots=False):
             r = result
             row = dict(protein_id=pid, sequence=w["sequence"], residues=w["residues"],
                        qubits=w["num_qubits"], gpus=g, shots=SHOTS, target=TARGET,
-                       entanglement="linear", reps=REPS, max_bond=w["max_bond"],
+                       entanglement=config["entanglement"], reps=config["reps"], max_bond=w["max_bond"],
                        parameter_count=w["parameter_count"], one_qubit_gates=w["one_qubit_gates"],
                        two_qubit_gates=w["two_qubit_gates"], canonical_terms=w["term_count"],
                        nonidentity_terms=w["nonidentity_terms"], actual_evaluations=EVALUATIONS,
@@ -613,10 +639,14 @@ def summarize(root, saved, experiment, plots=False):
                        within_case_stddev_evaluation_s=statistics.stdev(r["evaluation_times_s"]),
                        worker_setup_wall_s=r["worker_setup_wall_s"], warmup_wall_s=r["warmup_wall_s"],
                        process_wall_s=r["driver"]["process_wall_s"],
-                       shots_per_second=SHOTS/r["average_energy_evaluation_time_s"],
+                       process_seconds_per_evaluation=r["driver"]["process_wall_s"]/EVALUATIONS,
+                       aggregate_shots_per_protein_energy=SHOTS*len(w.get("blocks", [w])),
+                       shots_per_second=SHOTS*len(w.get("blocks", [w]))/r["average_energy_evaluation_time_s"],
                        gpu_seconds=g*r["evaluation_phase_wall_s"],
                        energy_rmse=r["energy_rmse"], mean_energy_error=r["mean_energy_error"],
-                       logical_qpus=1, shots_per_gpu=json.dumps(r["shots_per_gpu"]),
+                       logical_qpus=r["logical_qpus"], shots_per_gpu=json.dumps(r["shots_per_gpu"]),
+                       partitioning=w.get("partitioning", False), num_blocks=len(w.get("blocks", [w])),
+                       block_energy_evaluation_count=sum(len(x) for x in r.get("block_records", [])) or EVALUATIONS,
                        gpu_uuids=json.dumps(r["visible_gpu_uuids"]),
                        hamiltonian_sha256=w["hamiltonian_sha256"], parameters_sha256=w["parameters_sha256"],
                        foreign_compute_processes_observed=r["driver"]["foreign_compute_processes_observed"],
@@ -624,6 +654,11 @@ def summarize(root, saved, experiment, plots=False):
                        started_at=r["driver"]["started_at"], finished_at=r["driver"]["finished_at"],
                        result_directory=str(directory))
             rows.append(row)
+            for i, records in enumerate(r.get("block_records", []), 1):
+                for record in records:
+                    block_evaluations.append(dict(protein_id=pid, gpus=g, evaluation=i,
+                                                  qubits=w["blocks"][record["block"]]["num_qubits"],
+                                                  shots=SHOTS, **record))
             for i, (dt, energy, exact) in enumerate(zip(r["evaluation_times_s"], r["energies"], r["reference_energies"]), 1):
                 evaluations.append(dict(protein_id=pid, qubits=w["num_qubits"], gpus=g,
                                         shots=SHOTS, evaluation=i, elapsed_s=dt, energy=energy,
@@ -636,6 +671,9 @@ def summarize(root, saved, experiment, plots=False):
     write_tsv(root / "energy_evaluations.tsv", evaluations, list(evaluations[0]) if evaluations else
               ["protein_id", "gpus", "evaluation", "elapsed_s", "energy"])
     write_tsv(root / "case_status.tsv", statuses, ["protein_id", "qubits", "gpus", "status"])
+    if config.get("partitioning"):
+        write_tsv(root / "block_energy_evaluations.tsv", block_evaluations,
+                  list(block_evaluations[0]) if block_evaluations else ["protein_id", "gpus", "evaluation", "block", "elapsed_s"])
     grouped = []
     for q in sorted({r["qubits"] for r in rows}):
         for g in config["gpu_counts"]:
@@ -658,8 +696,10 @@ def summarize(root, saved, experiment, plots=False):
                                            complete_cases=len(rows), expected_cases=len(statuses), updated_at=now()))
     (root / "REPORT.md").write_text(
         f"# Full-protein fixed-shot GPU scaling\n\nComplete cases: {len(rows)}/{len(statuses)}.\n\n"
-        "1000 total shots; linear EfficientSU2, reps=4; one complete protein circuit at a time; "
-        "one logical QPU; shots divided over the selected physical GPUs. No partition parallelism.\n\n"
+        f"{SHOTS} shots per block (or per full circuit for SEQ); ten complete protein energies. "
+        f"Profile: {config['profile']}; {config['circuit_policy']}. "
+        "Partitioned profiles run independent blocks concurrently and share each block's shot budget "
+        "within its assigned GPU group. SEQ uses one full circuit with shot sharing.\n\n"
         "Each case has exactly 10 fixed-parameter timed evaluations, three excluded warmups, and "
         "one independent run. Analytic reference workers are separate. No optimizer or early stopping.\n\n"
         "Primary time: sum of the 10 synchronous energy-call durations / 10. The 10-evaluation "
@@ -710,7 +750,7 @@ def main():
     mode = os.environ.get("VQE_SEQ_SCALING_MODE", "run")
     if mode not in {"run", "dry-run", "prepare", "summary"}:
         raise ValueError("VQE_SEQ_SCALING_MODE must be run, dry-run, prepare, or summary")
-    root = Path(os.environ.get("VQE_SEQ_SCALING_ROOT", PROJECT / "GPU_scaling_all_proteins_1000shots_linear")).resolve()
+    root = Path(os.environ.get("VQE_SEQ_SCALING_ROOT", PROJECT / DEFAULT_OUTPUT)).resolve()
     proteins, gpus = selection()
     config = contract(proteins, gpus)
     expected = len(proteins)*len(gpus)

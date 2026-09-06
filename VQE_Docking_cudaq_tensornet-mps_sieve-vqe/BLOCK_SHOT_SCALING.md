@@ -4,13 +4,14 @@ Run from this directory, without arguments:
 
     ./run_4jpy_block_shot_scaling.sh
 
-The experiment measures all 96 configurations: three exact 4jpy blocks
-(25/36/36 qubits), four total-shot counts (1000, 2000, 4000 and 8000), and eight
-physical-GPU counts (1 through 8). Each block is tested separately.
+The experiment measures all 48 configurations: three exact 4jpy blocks
+(25/36/36 qubits), four total-shot counts (1,000,000, 2,000,000, 4,000,000 and
+8,000,000), and four physical-GPU counts (1, 2, 4 and 8). Each block is tested
+separately; there is no block parallelism in this benchmark.
 
-Each configuration has **five fresh-process repeats**, each containing
-three warm-up evaluations and **exactly 10 timed energy evaluations**.
-That is 480 sampling trials and 4,800 timed sampling evaluations.
+Each configuration runs **once**, containing three warm-up evaluations and
+**exactly 10 timed energy evaluations**. There are no independent repeats.
+That is 48 sampling trials and 480 timed sampling evaluations.
 “Iteration” here means an energy evaluation: there is no COBYLA optimizer,
 budget inflation, or convergence-dependent stopping.
 
@@ -22,9 +23,9 @@ Compare this matrix internally; older circular-ansatz/epoch results have
 different configurations and timing scopes.
 
 Each block has a stored bank of 10 parameter vectors. Every shot/GPU count
-and repeat uses the same bank. Parameter seeds are 0/1/2 for blocks 0/1/2;
-measurement seeds are 0–4 across repeats. Configurations are shuffled
-reproducibly within each repeat to reduce order bias.
+uses the same bank. Parameter seeds are 0/1/2 for blocks 0/1/2;
+the measurement seed is 0. Configurations are shuffled reproducibly to
+reduce order bias.
 
 The controller reconstructs the full Hamiltonian from the block terms and
 requires zero crossing or dropped terms. The identity offset belongs only
@@ -41,24 +42,25 @@ The primary unit is **seconds per energy evaluation**:
 The timer includes circuit execution, state replication, sampling, energy
 reduction, and retrieving completed expectations. Hamiltonian preparation,
 warm-ups/JIT, analytic reference work, validation, and file I/O are excluded.
-Warm-up and whole-worker timings are recorded separately.
+Warm-up and whole-worker timings are recorded separately. The three warm-ups
+are outside the ten timed evaluations; they are not additional experiment runs.
 
 The complete 10-evaluation block time is `evaluation_phase_wall_s` in
 `trial_summary.tsv`; `process_wall_s` includes worker startup, setup,
 warm-ups and shutdown. For post-processing, define a sequential benchmark
 epoch as 10 evaluations of each of the three partitions (30 total), reusing
 the same GPU group. Sum the three `evaluation_phase_wall_s` values with
-matching GPU count, shot count and repeat, only when all three are complete.
+matching GPU count and shot count, only when all three are complete.
 Label this **reconstructed sequential epoch compute time**. It excludes
 setup and warm-ups and does not measure a concurrent SIEVE optimization
-epoch. Use fixed shots for strong scaling and shots = 1000 times the GPU
-count for weak scaling. Compute each repeat's sum before summarizing repeats.
+epoch. Use fixed shots for strong scaling and shots = 1,000,000 times the GPU
+count for weak scaling. There is one such sum per shot/GPU setting.
 
 - Same-shot strong speedup: t(1,S) / t(P,S).
 - Strong efficiency: same-shot speedup / P.
-- Weak efficiency on the S=1000P diagonal: t(1,1000) / t(P,1000P).
+- Weak efficiency on the S=1000000P diagonal: t(1,1000000) / t(P,1000000P).
   The selected shot counts provide weak-scaling points at 1, 2, 4 and 8 GPUs.
-  Fixed-shot strong-scaling comparisons still cover all GPU counts 1–8.
+  Fixed-shot strong-scaling comparisons use the same GPU counts: 1, 2, 4 and 8.
 - Shot throughput: S / t(P,S). Diagonal terms share the measurement stream;
   do not multiply shot throughput by the number of Hamiltonian terms.
 - Scaled-work throughput gain: P times weak efficiency. This is distinct
@@ -66,16 +68,22 @@ count for weak scaling. Compute each repeat's sum before summarizing repeats.
 
 A flat weak curve alone does not prove acceleration: fixed overhead can
 dominate when sampling is cheap. Use the same-shot comparisons as well.
+The one-GPU column also measures growth from one to eight million shots;
+check whether increased sampling work substantially increases its time.
+Large shot budgets do not guarantee either speedup or ideal weak efficiency.
 These are **single-block shot scaling** results. The old epoch-wall /
 summed-evaluations metric measured throughput across concurrent blocks.
 
-Timing uncertainty is a Student-t 95% interval across five trial means.
+With one run per setting, repeat-based standard deviations and confidence
+intervals are unavailable; their existing output columns are left empty.
+Plots show the observed timing without repeat-based error bars.
 Energy RMSE compares sampled and analytic expectations at matching
 parameters. Finite-shot energies need not match bit-for-bit across GPUs.
 
 ## Outputs and restart
 
-Default output directory: GPU_scaling_4jpy_block_shots_linear/.
+Default output directory: `GPU_scaling_4jpy_block_shots_linear_1000000_to_8000000_single_run/`.
+The earlier `GPU_scaling_4jpy_block_shots_linear/` results are preserved.
 
 - experiment.json: settings, source/plugin hashes, software and GPU inventory.
 - workload.json: exact block maps, full Hamiltonians, parameters and hashes.
@@ -83,7 +91,7 @@ Default output directory: GPU_scaling_4jpy_block_shots_linear/.
 - block_*/.../repeat_*/: job, 10 raw timings/energies, warm-up/process
   timings, GPU snapshots, native traces, validated result and content hash.
 - matrix_summary.tsv, trial_summary.tsv, weak_scaling_summary.tsv:
-  timing, uncertainty, speedup, efficiency, throughput and energy error.
+  timing, speedup, efficiency, throughput and energy error.
 - case_status.tsv, summary.json, REPORT.md: completeness and definitions.
 - PNG/PDF scaling curves and a PNG timing matrix.
 
@@ -128,6 +136,7 @@ The running wrapper will read the updated 4jpy files when it starts that stage.
 
 Do not edit benchmark sources once the 4jpy stage has started: its controller
 and later worker processes must use the same settings and source hashes.
-An output directory prepared under the previous 30-evaluation, eight-shot-count
-configuration cannot be reused for this configuration. Preserve that directory
-under a different name before starting the new run, if it exists.
+An output directory prepared under an earlier shot/evaluation configuration
+cannot be reused for this configuration. The new default output directory
+keeps the previous 1,000–8,000-shot results separate. Do not point
+`VQE_BLOCK_SCALING_ROOT` at those old results.

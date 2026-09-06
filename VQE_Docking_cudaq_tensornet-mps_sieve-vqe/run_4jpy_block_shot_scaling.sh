@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# No arguments: 3 exact blocks x 4 shot counts (1000,2000,4000,8000) x 8 GPU counts.
-# Five repeats per configuration; exactly 10 timed evaluations per repeat.
+# No arguments: 3 exact blocks x shots (1000000,2000000,4000000,8000000)
+# x GPU counts (1,2,4,8): 48 configurations, 48 trials.
+# One run per configuration; exactly 10 timed evaluations, no repeats.
 # Optional operational controls:
 #   VQE_BLOCK_SCALING_MODE=dry-run|prepare|summary|run  (default: run)
 #   VQE_BLOCK_SCALING_ROOT=/path/to/results

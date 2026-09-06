@@ -1,4 +1,47 @@
-# Recovering the one-epoch benchmark after a jq validation error
+# Fixed complete-protein energy benchmark
+
+Run `./run.sh` without arguments. All 55 protein IDs use 1,000,000 shots at
+1, 2, 4 and 8 GPUs: 220 cases, each run once.
+
+Each case computes exactly **10 complete protein energies** at saved parameter
+vectors. A protein energy is the sum of every lossless partition energy at the
+matching parameter-vector index. Thus 4jpy has 10 full energies and 30 timed
+block calls (10 calls on each 25/36/36-qubit partition). There is a barrier after
+each complete energy; later parameter vectors do not overlap earlier ones.
+Three complete warmup evaluations are excluded and recorded separately.
+
+This path has no optimizer or convergence stopping. It retains linear
+EfficientSU2, four repetitions, all Hamiltonian terms, and independent blocks
+first with disjoint GPU groups for shot sharing. Parameters are identical
+across GPU counts. Exact Hamiltonian connected components are used, so a
+connected seven-qubit Hamiltonian remains one block.
+
+The primary average is the sum of ten full-energy call durations divided by ten.
+The ten-evaluation phase wall time and whole worker-process time are also saved.
+`block_energy_evaluations.tsv` contains every underlying block's time, energy,
+parameter hash and actual GPU group. Summed overlapping block times must not
+replace elapsed full-protein time. Initial compilation within warmups is
+excluded from primary timings but included in whole worker time.
+
+Default output: `GPU_scaling_sieve_vqe_1000000shots_10fixed/`. Earlier result
+folders are preserved. The shared engine and launcher live in the sibling
+SEQ-VQE project, so keep all project directories together when copying/cloning.
+The same VQE_SEQ_SCALING_MODE/ROOT/PROTEINS/GPU_COUNTS environment controls
+work for these fixed-energy launchers; no arguments are required.
+
+`run_all_scaling.sh` runs this benchmark and then the separate 4jpy isolated
+block shot matrix. That second benchmark has no block concurrency.
+
+The previous COBYLA driver is preserved as `run_optimization_scaling.sh`.
+It retains the requested 30-evaluation budget and SciPy's parameter-dependent
+minimum. Its historical timing and recovery notes follow; they do not describe
+the new fixed-energy `run.sh`.
+
+## Historical recovery after a jq validation error
+
+The recovery notes below describe the earlier 1,000-shot driver and its
+matching application sources. Use that historical version to regenerate
+summaries for that experiment.
 
 The previous `run.sh` could report `Range bounds must be numeric` with jq 1.8
 after CUDA-Q successfully completed an epoch. The filter bound `$num_blocks`
@@ -52,9 +95,9 @@ evaluations, and the two 1e2k blocks use 92 + 92 = 184. These effective budgets
 are recorded and checked against the one-GPU baseline. These diagnostics ran
 on occupied GPUs and are not a controlled scaling performance measurement.
 
-## Direct energy-evaluation timing
+## Legacy optimizer energy-evaluation timing
 
-Run `./run.sh` without arguments. Each new block record in `stage_summary.json`
+Run `./run_optimization_scaling.sh` without arguments. Each new block record in `stage_summary.json`
 contains `evaluation_times_s` (one duration per optimizer energy call),
 `energy_evaluation_count`, `energy_evaluation_total_s`, and
 `average_energy_evaluation_time_s` (total divided by count). The timer uses

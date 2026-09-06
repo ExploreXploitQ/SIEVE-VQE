@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
-# No arguments: 55 proteins x GPUs 1..8; 1000 shots; linear reps=4;
+# No arguments: 55 proteins x GPUs 1..8; 1000000 shots; linear reps=4;
 # exactly 10 timed energy evaluations per case, without optimizer/block parallelism.
 set -euo pipefail
 if [ "$#" -ne 0 ]; then
   echo "Run ./run.sh without arguments." >&2
   exit 2
 fi
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CORE_PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export VQE_FIXED_SCALING_PROFILE="${VQE_FIXED_SCALING_PROFILE:-seq-vqe}"
+case "$VQE_FIXED_SCALING_PROFILE" in
+  seq-vqe|sieve-vqe|sieve-adapt-vqe) ;;
+  *) echo "Unknown fixed-energy benchmark profile" >&2; exit 2 ;;
+esac
+PROJECT_DIR="$CORE_PROJECT/../VQE_Docking_cudaq_tensornet-mps_$VQE_FIXED_SCALING_PROFILE"
+PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
 APP_DIR="$PROJECT_DIR/VQE_Docking"
+BENCHMARK_HELPER="$CORE_PROJECT/VQE_Docking/benchmark_protein_shot_scaling.py"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 MODE="${VQE_SEQ_SCALING_MODE:-run}"
 PYTHON_BIN="${VQE_PYTHON:-python3}"
 # Dry-run requires only Python's standard library and does not touch GPUs.
 if [ "$MODE" = dry-run ]; then
-  exec "$PYTHON_BIN" "$APP_DIR/benchmark_protein_shot_scaling.py"
+  exec "$PYTHON_BIN" "$BENCHMARK_HELPER"
 fi
 if [ "$MODE" != summary ]; then
   if [ -z "${CUDAQ_LOCAL:-}" ]; then
@@ -52,11 +60,11 @@ if [ "$MODE" != summary ]; then
   export PYTHONPATH="$CUDAQ_LOCAL/cudaq:$APP_DIR:${PYTHONPATH:-}"
   export LD_LIBRARY_PATH="$CUDAQ_LOCAL/cudaq/lib:${NCCL_ROOT:-$CUDAQ_LOCAL/nccl}/lib:$PYTHON_PREFIX/lib:${LD_LIBRARY_PATH:-}"
 fi
-OUTPUT_ROOT="${VQE_SEQ_SCALING_ROOT:-$PROJECT_DIR/GPU_scaling_all_proteins_1000shots_linear}"
+OUTPUT_ROOT="${VQE_SEQ_SCALING_ROOT:-$PROJECT_DIR/GPU_scaling_${VQE_FIXED_SCALING_PROFILE//-/_}_1000000shots_10fixed}"
 mkdir -p "$OUTPUT_ROOT"
 export VQE_SEQ_SCALING_ROOT="$OUTPUT_ROOT"
 set +e
-"$PYTHON_BIN" "$APP_DIR/benchmark_protein_shot_scaling.py" 2>&1 | tee -a "$OUTPUT_ROOT/progress.log"
+"$PYTHON_BIN" "$BENCHMARK_HELPER" 2>&1 | tee -a "$OUTPUT_ROOT/progress.log"
 statuses=("${PIPESTATUS[@]}")
 set -e
 if [ "${statuses[0]}" -ne 0 ]; then

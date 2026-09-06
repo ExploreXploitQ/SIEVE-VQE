@@ -7,12 +7,12 @@ Run from this directory, with no arguments:
 ```
 
 Defaults: all 55 catalog protein IDs (50 distinct sequences), GPUs 1 through 8,
-1000 **total** shots per evaluation, linear EfficientSU2 with four repetitions,
+1,000,000 **total** shots per evaluation, linear EfficientSU2 with four repetitions,
 and exactly 10 timed energy evaluations per case. That is **440 cases and 4400
 timed sampled evaluations**. One full protein circuit runs at a time. One logical
 QPU uses all selected physical GPUs to split shots; there is no partition,
 protein or parameter-vector parallelism. For example, three GPUs receive
-334/333/333 shots, and eight receive 125 each.
+333,334/333,333/333,333 shots, and eight receive 125,000 each.
 
 The same ten saved parameter vectors are used for every GPU count for each
 protein. These are fixed-work evaluations, not optimizer iterations or a
@@ -28,7 +28,8 @@ The prepared-state copy mode and backend source/plugin hashes are recorded.
 
 ## Records
 
-Outputs go to `GPU_scaling_all_proteins_1000shots_linear/`:
+Outputs go to `GPU_scaling_seq_vqe_1000000shots_10fixed/`.
+The earlier `GPU_scaling_all_proteins_1000shots_linear/` results are preserved.
 
 | File | Contents |
 |---|---|
@@ -46,12 +47,13 @@ Outputs go to `GPU_scaling_all_proteins_1000shots_linear/`:
 Primary average time is the sum of synchronous energy-call durations divided by
 10. Both total time in the calls and elapsed time of the complete ten-evaluation
 phase are saved. Whole worker-process time, worker setup and warmup times are
-separate. Logging occurs after the timed phase. There are no isolated GPU-kernel
+separate. `process_seconds_per_evaluation` also saves whole worker-process time
+divided by ten; it includes setup, warmups and shutdown. Logging occurs after the timed phase. There are no isolated GPU-kernel
 timers; these measure full expectation calls, including state preparation,
 copies, sampling and result collection.
 
 Fixed-protein strong speedup is `time(1 GPU) / time(P GPUs)`. Every GPU setting
-uses the same 1000-shot budget. The qubit-size comparison does not automatically
+uses the same 1,000,000-shot budget. The qubit-size comparison does not automatically
 establish weak scaling: that analysis requires a separately justified mapping
 of growing computational workloads to GPU counts. No weak efficiency is
 invented from arbitrary protein pairs. Within-case standard deviation measures
@@ -89,3 +91,19 @@ VQE_VISIBLE_GPUS=2,3 VQE_SEQ_SCALING_GPU_COUNTS=1,2 \
 ```
 
 CPU regression checks: `python3 -m unittest discover -s VQE_Docking -p test_protein_shot_scaling.py`.
+
+## Shared fixed-energy engine
+
+The sibling SIEVE-VQE and SIEVE-ADAPT-VQE launchers use this project's engine
+with explicit profiles. Their defaults are 55 proteins, 1/2/4/8 GPUs, one million
+shots per block, and 10 complete protein energies per case. Each complete energy
+sums every partition; all blocks use the same parameter index before proceeding
+to the next. Their per-block records are additional to the full-protein timers.
+SEQ retains its full-circuit 1–8 GPU sweep. All profiles run each setting once,
+with three excluded warmups and separately stored analytic references.
+
+SIEVE-ADAPT uses a declared fixed H+Ry operator-pool circuit, with one Ry rotation
+per qubit and a product-state bond cap of one. It is not a learned ADAPT snapshot
+and does not benchmark adaptive operator selection or optimizer convergence.
+Keep the sibling projects together; the shared launcher and Python modules are
+part of their benchmark dependencies.

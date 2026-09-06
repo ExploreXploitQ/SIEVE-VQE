@@ -24,7 +24,7 @@ class ScalingTests(unittest.TestCase):
         self.assertEqual(cases, b.schedule(proteins, gpus))
         self.assertEqual(config['timed_evaluations'], 10)
         self.assertEqual(config['independent_repeats'], 1)
-        self.assertEqual(config['shots'], 1000)
+        self.assertEqual(config['shots'], 1000000)
         self.assertIsNone(config['optimizer'])
         self.assertFalse(config['partitioning'])
         self.assertEqual({p['qubits'] for p in proteins}, {7,18,33,41,49,58,67,77,87,97})
@@ -73,12 +73,12 @@ class ScalingTests(unittest.TestCase):
                  parameters_sha256='params', hamiltonian_sha256='ham', term_count=15)
         reference = directory/'reference.json'
         b.write_json(reference, {'energies':[1.0]*10})
-        job = dict(kind='sample',protein_id='3ckz',gpus=1,shots=1000,gpu_uuids=['GPU-A'],
+        job = dict(kind='sample',protein_id='3ckz',gpus=1,shots=1000000,gpu_uuids=['GPU-A'],
                    plugin_sha256='plugin',reference_path=str(reference),
                    reference_sha256=b.file_digest(reference))
         r = dict(job_sha256=b.digest(job),kind='sample',protein_id='3ckz',target=b.TARGET,
                  logical_qpus=1,physical_gpus=1,visible_gpu_uuids=['GPU-A'],num_qubits=7,
-                 shots=1000,measurement_seed=0,partitioning=False,optimizer=None,gate_noise=False,
+                 shots=1000000,measurement_seed=0,partitioning=False,optimizer=None,gate_noise=False,
                  parameter_count=70,parameters_sha256='params',hamiltonian_sha256='ham',
                  actual_evaluations=10,warmup_evaluations=3,loaded_plugin_sha256='plugin',
                  worker_setup_wall_s=.5,warmup_wall_s=.3,warmup_energies=[1.]*3,
@@ -88,7 +88,7 @@ class ScalingTests(unittest.TestCase):
                  average_energy_evaluation_time_s=.1,phase_seconds_per_evaluation=.11,
                  backend_environment={k:v for k,v in b.child_environment(['GPU-A'],w).items()
                                       if k.startswith(('CUDAQ_MPS_','CUDAQ_MQPU_'))},
-                 shots_per_gpu=[1000],aggregate_shots=1000,parallel_mode='backend_shot_sharding',
+                 shots_per_gpu=[1000000],aggregate_shots=1000000,parallel_mode='backend_shot_sharding',
                  reference_energies=[1.]*10,energy_errors=[1.2-1.]*10,energy_rmse=1.2-1.,
                  mean_energy_error=1.2-1.)
         return w,job,r
@@ -118,7 +118,7 @@ class ScalingTests(unittest.TestCase):
                              log_sha256=b.file_digest(directory/'run.log'),
                              telemetry_sha256=b.file_digest(directory/'telemetry.jsonl'),
                              circuit_sha256=b.file_digest(directory/'circuit.mlir'))
-            r['backend_evidence']=b.backend_trace('evidence',1,1000,15)
+            r['backend_evidence']=b.backend_trace('evidence',1,1000000,15)
             r['payload_sha256']=b.digest(r)
             b.write_json(directory/'result.json',r)
             self.assertIsNotNone(b.completed(directory,job,w))
