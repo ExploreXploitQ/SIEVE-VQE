@@ -188,6 +188,13 @@ block concurrency. The weak-scaling diagonal keeps one million shots per GPU.
 Both benchmarks retain three excluded warmups, separate analytic references,
 complete logs and timing records, and use new output directories.
 
+To additionally test each block of the **other eight 97-qubit proteins**,
+run `./run_97qubit_block_shot_scaling.sh` from the SIEVE-VQE directory.
+This separate no-argument runner uses the identical shot/GPU matrix and ten
+fixed evaluations: **384 cases**, with per-protein logs and combined timing
+tables. It leaves the 4jpy runner and existing pipeline unchanged. See
+[other 97-qubit block scaling](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/OTHER_97Q_BLOCK_SHOT_SCALING.md).
+
 SEQ-VQE's `run.sh` uses one million shots and ten fixed full-circuit evaluations
 at 1/2/4/8 GPUs. SIEVE-ADAPT-VQE's `run.sh` uses one million shots and ten fixed
 complete-protein energies at 1/2/4/8 GPUs, with a declared H+Ry operator-pool
