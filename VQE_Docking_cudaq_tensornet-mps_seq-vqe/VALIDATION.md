@@ -1,4 +1,22 @@
-# Implementation validation — 2026-09-06
+# Additional shot sweep validation — 2026-09-12
+
+- `run_shot_scaling.sh` takes no arguments. Default dry-run confirms 55 protein
+  IDs × three total-shot budgets (2M/4M/8M) × four GPU counts (1/2/4/8), giving
+  660 cases and 6,600 timed energy evaluations. Dry-run creates no result files.
+- Four new CPU integration tests passed. They exercise all twelve shot/GPU
+  combinations through the actual SEQ worker control flow with a stubbed
+  `cudaq.observe`, confirming ten timed calls, three excluded warmups, correct
+  shot arguments, shot allocation records, energies and timing normalization.
+- Tests verify the separate per-shot output directories, failure propagation,
+  retained logs and rejection of an incorrect shot budget in summary mode.
+- The nine existing SEQ tests and three partition-engine tests also passed.
+  Both shell launchers passed `bash -n`; the source diff passed `git diff --check`.
+- No new GPU experiment was launched. These CPU checks do not establish native
+  2M/4M/8M runtime performance or guarantee completion on another server.
+- Existing 1M result files were not modified. The default `run.sh` workload
+  remains 1M shots, GPUs 1/2/4/8, ten timed evaluations per protein/GPU case.
+
+# Historical implementation validation — 2026-09-06
 
 - Default no-argument plan: 55 protein IDs, GPUs 1–8, 440 cases,
   1000 total shots, linear EfficientSU2, exactly 4400 timed sampled evaluations.

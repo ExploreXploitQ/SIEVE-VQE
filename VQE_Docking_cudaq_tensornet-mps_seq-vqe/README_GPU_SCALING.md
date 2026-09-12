@@ -6,6 +6,49 @@ Run from this directory, with no arguments:
 ./run.sh
 ```
 
+For the **additional 2M, 4M and 8M total-shot budgets**, run instead:
+
+```bash
+./run_shot_scaling.sh
+```
+
+This runs all 55 protein IDs at each shot budget on **1, 2, 4 and 8 GPUs**:
+**660 cases, 6,600 timed energy evaluations**, exactly ten per case, one run
+per setting. It uses the same linear circuit, parameter seed/bank, bond cap,
+timing scope and backend shot sharding as the original 1M experiment. A whole
+protein is one circuit; all selected GPUs share its total shots. There is no
+block or protein parallelism. Three warmups per worker and separate analytic
+reference workers are retained outside the ten timed evaluations.
+
+The new sweep writes only under
+`GPU_scaling_seq_vqe_2000000_to_8000000shots_10fixed/`, with separate
+`2000000shots/`, `4000000shots/` and `8000000shots/` subdirectories. Each contains
+the complete records listed below; the parent `progress.log` includes all three
+stages. The original 1M result directory is not used or modified. Rerun the same
+command to resume validated completed cases after interruption; a failed stage
+stops the sweep and retains its logs. Configuration/source/hardware changes
+still require a new output root.
+
+The default GPU pool is all eight GPUs, 0–7. Optional existing protein/GPU subset
+controls remain available for validation, and `VQE_SEQ_SHOT_SCALING_ROOT` selects
+a different parent output directory. Setting `VQE_SEQ_SCALING_MODE=dry-run`
+when running `./run_shot_scaling.sh` prints the three plans without creating outputs or using
+GPUs. For summary-only mode use `VQE_SEQ_SCALING_MODE=summary ./run_shot_scaling.sh`.
+
+To copy this update to another existing checkout, transfer these three runtime
+files together: `run_shot_scaling.sh`, `run.sh`, and
+`VQE_Docking/benchmark_protein_shot_scaling.py`. Preserve the directory structure
+and executable permissions of the shell scripts. The sweep requires the existing
+project modules, protein catalog and custom CUDA-Q installation.
+
+Together with the original 1M measurements, these records provide four fixed-shot
+strong-scaling curves and the weak-scaling pairs (1 GPU, 1M), (2 GPUs, 2M),
+(4 GPUs, 4M), (8 GPUs, 8M). Match Hamiltonian/parameter hashes, backend, hardware
+and scientific settings before combining runs from different servers or dates.
+An increasing shot budget alone does not guarantee measured acceleration.
+
+The original `./run.sh` defaults remain:
+
 Defaults: all 55 catalog protein IDs (50 distinct sequences), GPUs 1, 2, 4 and 8,
 1,000,000 **total** shots per evaluation, linear EfficientSU2 with four repetitions,
 and exactly 10 timed energy evaluations per case. That is **220 cases and 2200
@@ -91,6 +134,7 @@ VQE_VISIBLE_GPUS=2,3 VQE_SEQ_SCALING_GPU_COUNTS=1,2 \
 ```
 
 CPU regression checks: `python3 -m unittest discover -s VQE_Docking -p test_protein_shot_scaling.py`.
+Additional shot-sweep checks: `python3 -m unittest discover -s VQE_Docking -p test_seq_shot_sweep.py`.
 
 ## Shared fixed-energy engine
 

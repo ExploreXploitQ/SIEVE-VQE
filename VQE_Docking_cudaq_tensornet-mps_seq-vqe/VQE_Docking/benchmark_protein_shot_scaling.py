@@ -32,11 +32,14 @@ APP = CORE_APP.parent.parent / f"VQE_Docking_cudaq_tensornet-mps_{PROFILE}" / "V
 PROJECT = APP.parent
 CATALOG = CORE_APP / "protein_scaling_catalog.json"
 TARGET = "tensornet-mps-mqpu-shots"
-SHOTS, EVALUATIONS, WARMUPS, REPS = 1_000_000, 10, 3, 4
+SHOTS = int(os.environ.get("VQE_SEQ_SCALING_SHOTS", "1000000"))
+if SHOTS not in (1_000_000, 2_000_000, 4_000_000, 8_000_000):
+    raise ValueError("VQE_SEQ_SCALING_SHOTS must be 1000000, 2000000, 4000000, or 8000000")
+EVALUATIONS, WARMUPS, REPS = 10, 3, 4
 GPU_COUNTS = (1, 2, 4, 8)
 SCHEMA = f"{PROFILE}-fixed-protein-energy-v2"
 SCHEDULE_SEED = 20260906
-DEFAULT_OUTPUT = f"GPU_scaling_{PROFILE.replace('-', '_')}_1000000shots_10fixed"
+DEFAULT_OUTPUT = f"GPU_scaling_{PROFILE.replace('-', '_')}_{SHOTS}shots_10fixed"
 import fixed_partition_energy as partition
 
 def now():
@@ -165,6 +168,8 @@ def provenance():
                  shots_plugin=install / "cudaq/lib/libnvqir-tensornet-mps-mqpu-shots.so",
                  backend_source=backend / "simulator_mps_dist.cu",
                  mps_source=backend / "sharded_mps.cuh")
+    if os.environ.get("VQE_SEQ_SCALING_SWEEP_LAUNCHER"):
+        files["shot_sweep_launcher"] = Path(os.environ["VQE_SEQ_SCALING_SWEEP_LAUNCHER"])
     for folder in ("Protein_Folding", "Qiskit_VQE"):
         for pattern in ("*.py", "*.txt", "*.csv"):
             for path in sorted((APP / folder).rglob(pattern)):
@@ -270,7 +275,8 @@ def child_environment(uuids, workload):
                CUDAQ_MPS_HBATCH_MODE="copy", CUDAQ_MPS_HBATCH_TRACE="1",
                CUDAQ_MPS_MAX_BOND=str(workload["max_bond"]), CUDAQ_MPS_ABS_CUTOFF="1e-12",
                CUDAQ_MPS_RELATIVE_CUTOFF="1e-12", CUDAQ_MPS_EXPECT_HOST="0",
-               VQE_CUDAQ_TARGET=TARGET, PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1")
+               VQE_CUDAQ_TARGET=TARGET, VQE_SEQ_SCALING_SHOTS=str(SHOTS),
+               PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1")
     if workload.get("partitioning"):
         env.update(partition.environment(workload, len(uuids)))
     return env
@@ -303,6 +309,8 @@ def make_job(root, saved, experiment, protein, gpus, kind="sample"):
 def run_worker(job_path):
     started = time.perf_counter()
     job = read_json(job_path)
+    if job["shots"] != (SHOTS if job["kind"] == "sample" else -1):
+        raise ValueError("Worker shot setting differs from the saved job")
     saved = read_json(job["workloads_path"])
     if (digest(saved["workloads"]) != job["workloads_sha256"]
             or saved["identity_sha256"] != job["identity_sha256"]):
@@ -608,6 +616,8 @@ def summarize(root, saved, experiment, plots=False):
         raise ValueError("Recorded experiment/workload identity mismatch")
     rows, evaluations, statuses, block_evaluations = [], [], [], []
     config = experiment["identity"]["configuration"]
+    if config["shots"] != SHOTS:
+        raise ValueError("Set VQE_SEQ_SCALING_SHOTS to the recorded shot budget before summarizing")
     for protein in config["proteins"]:
         pid = protein["protein_id"]
         w = saved["workloads"][pid]
@@ -730,7 +740,8 @@ def plot_results(root, rows, grouped):
         rs = [r for r in grouped if r["qubits"] == q]
         axes[0].plot([r["gpus"] for r in rs], [r["median_speedup"] for r in rs], "o-", label=f"{q}q")
     axes[0].axhline(1, color="black", linestyle="--")
-    axes[0].set(xlabel="GPUs", ylabel="Median same-protein speedup", title="1000 shots; full circuits; no block parallelism")
+    scope = "total shots; full circuits" if PROFILE == "seq-vqe" else "shots per block"
+    axes[0].set(xlabel="GPUs", ylabel="Median same-protein speedup", title=f"{SHOTS:,} {scope}")
     axes[0].legend(fontsize=7, ncol=2)
     for g in sorted({r["gpus"] for r in grouped}):
         if g == 1:

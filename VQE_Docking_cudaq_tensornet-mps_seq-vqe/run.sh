@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# No arguments: 55 proteins x GPUs 1,2,4,8; 1000000 shots; linear reps=4;
+# No arguments: 55 proteins x GPUs 1,2,4,8; default 1000000 shots; linear reps=4;
 # exactly 10 timed energy evaluations per case, without optimizer/block parallelism.
 set -euo pipefail
 if [ "$#" -ne 0 ]; then
@@ -8,6 +8,11 @@ if [ "$#" -ne 0 ]; then
 fi
 CORE_PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export VQE_FIXED_SCALING_PROFILE="${VQE_FIXED_SCALING_PROFILE:-seq-vqe}"
+export VQE_SEQ_SCALING_SHOTS="${VQE_SEQ_SCALING_SHOTS:-1000000}"
+case "$VQE_SEQ_SCALING_SHOTS" in
+  1000000|2000000|4000000|8000000) ;;
+  *) echo "Shot budget must be 1000000, 2000000, 4000000 or 8000000." >&2; exit 2 ;;
+esac
 case "$VQE_FIXED_SCALING_PROFILE" in
   seq-vqe|sieve-vqe|sieve-adapt-vqe) ;;
   *) echo "Unknown fixed-energy benchmark profile" >&2; exit 2 ;;
@@ -60,7 +65,7 @@ if [ "$MODE" != summary ]; then
   export PYTHONPATH="$CUDAQ_LOCAL/cudaq:$APP_DIR:${PYTHONPATH:-}"
   export LD_LIBRARY_PATH="$CUDAQ_LOCAL/cudaq/lib:${NCCL_ROOT:-$CUDAQ_LOCAL/nccl}/lib:$PYTHON_PREFIX/lib:${LD_LIBRARY_PATH:-}"
 fi
-OUTPUT_ROOT="${VQE_SEQ_SCALING_ROOT:-$PROJECT_DIR/GPU_scaling_${VQE_FIXED_SCALING_PROFILE//-/_}_1000000shots_10fixed}"
+OUTPUT_ROOT="${VQE_SEQ_SCALING_ROOT:-$PROJECT_DIR/GPU_scaling_${VQE_FIXED_SCALING_PROFILE//-/_}_${VQE_SEQ_SCALING_SHOTS}shots_10fixed}"
 mkdir -p "$OUTPUT_ROOT"
 export VQE_SEQ_SCALING_ROOT="$OUTPUT_ROOT"
 set +e
