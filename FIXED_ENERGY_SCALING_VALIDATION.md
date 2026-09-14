@@ -10,6 +10,7 @@ Analytic reference workers are also separate from sampling cases.
 |---|---|---|---|---|
 | SEQ-VQE `run.sh` | 55 full protein circuits | 1,000,000 | 1, 2, 4, 8 | 220 |
 | SIEVE-VQE `run.sh` | 55 proteins, lossless partitions | 1,000,000 per block | 1, 2, 4, 8 | 220 |
+| SIEVE-VQE `run_shot_scaling.sh` | 55 proteins, block-first execution | 2M, 4M, 8M per block | 1, 2, 4, 8 | 660 |
 | SIEVE-ADAPT-VQE `run.sh` | 55 proteins, fixed ADAPT-pool circuits | 1,000,000 per block | 1, 2, 4, 8 | 220 |
 | SIEVE-VQE `run_4jpy_block_shot_scaling.sh` | Three isolated 4jpy blocks | 1M, 2M, 4M, 8M | 1, 2, 4, 8 | 48 |
 
@@ -18,6 +19,13 @@ same parameter index. For 4jpy, ten full energies require ten calls on each
 25/36/36-qubit block: thirty timed block calls. Independent blocks may run
 concurrently in the full-protein benchmarks. The isolated 4jpy matrix has
 no block concurrency and contains 480 timed sampling evaluations.
+
+The additional SIEVE `run_shot_scaling.sh` sweep uses the same full-protein
+engine, scheduling and timing records as its 1M `run.sh`. It saves three shot
+directories under `GPU_scaling_sieve_vqe_2000000_to_8000000shots_10fixed/`.
+The complete sweep contains 6,600 full protein energies and 18,360 local block
+calls (153 blocks × four GPU counts × three budgets × ten evaluations).
+See `VQE_Docking_cudaq_tensornet-mps_sieve-vqe/FULL_PROTEIN_SHOT_SCALING.md`.
 
 SEQ and SIEVE use linear EfficientSU2, four repetitions. The ADAPT profile
 uses Hadamards followed by one Ry rotation per qubit, built with its existing
