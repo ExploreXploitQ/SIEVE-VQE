@@ -5,6 +5,19 @@ These are additional benchmarks for SEQ-VQE and SIEVE-VQE. The existing MPS
 
 ## Run without arguments
 
+To run all four benchmarks sequentially from the repository root:
+
+```bash
+./run_all_dense_scaling.sh
+```
+
+The order is SEQ statevector, SIEVE statevector, SEQ density matrix, then SIEVE
+density matrix. The launcher stops on failure, preserves each benchmark's normal
+output directory, and writes a timestamped pipeline log plus individual stage
+logs under `GPU_scaling_dense_pipeline_logs/`. It takes no arguments and does
+not install packages; perform the one-time density-matrix setup below first on
+a new server.
+
 In either `VQE_Docking_cudaq_tensornet-mps_seq-vqe` or
 `VQE_Docking_cudaq_tensornet-mps_sieve-vqe`:
 
