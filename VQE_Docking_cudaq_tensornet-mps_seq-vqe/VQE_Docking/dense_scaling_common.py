@@ -208,6 +208,15 @@ def validate_result(result, job, workload):
             constant, tasks = task_layout(b, data["gpu_group"], job["parallel_mode"], job["shots"])
             if tasks != data["tasks"]:
                 raise ValueError("Hamiltonian/shot allocation changed")
+            if job["backend"] == "statevector" and job["shots"]:
+                if job["parallel_mode"] != "shots":
+                    raise ValueError("Sampled statevector must use partition-first shot parallelism")
+                details = data.get("shard_details", [])
+                if len(details) != len(tasks) or any(d.get("physical_shots") != t["shots"]
+                                                    for d, t in zip(details, tasks)):
+                    raise ValueError("Statevector sampler did not execute the assigned shots")
+                if tasks and sum(t["shots"] for t in tasks) != job["shots"]:
+                    raise ValueError("Shared sample budget must remain fixed per partition")
             if not math.isclose(data["energy"], aggregate(constant, tasks, data["shard_energies"]), abs_tol=1e-8):
                 raise ValueError("Shard energy aggregation failed")
             if not math.isfinite(data["elapsed_s"]) or data["elapsed_s"] <= 0:

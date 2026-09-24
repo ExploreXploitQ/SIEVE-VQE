@@ -1,0 +1,23 @@
+{
+  "cpu_tests_passed": 14,
+  "gpu_preflight": {
+    "gpus": 4,
+    "expected_energy": 1.5,
+    "energies": [
+      1.5,
+      1.5,
+      1.5,
+      1.5
+    ],
+    "representation": "statevector"
+  },
+  "full_h100_scaling_run": false,
+  "small_end_to_end_status": "passed: 3ckz, native sampled statevector, 1 GPU, ten evaluations; remaining local smoke cases stopped before H100 deployment",
+  "small_end_to_end": {
+    "protein_id": "3ckz",
+    "gpus": 1,
+    "shots": 1000,
+    "evaluations": 10,
+    "status": "complete"
+  }
+}

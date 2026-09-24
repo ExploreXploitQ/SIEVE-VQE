@@ -191,14 +191,14 @@ def aer_gpu_worker(connection, uuid, block_list, precision, directory):
 
 
 class DensityMatrixBackend:
-    def __init__(self, block_list, job, directory):
+    def __init__(self, block_list, job, directory, worker_target=aer_gpu_worker):
         self.processes, self.connections, self.evidence_rows = [], [], []
         self.timeout = job["timeout_s"]
         ctx = mp.get_context("spawn")
         try:
             for uuid in job["gpu_uuids"]:
                 parent, child = ctx.Pipe()
-                process = ctx.Process(target=aer_gpu_worker,
+                process = ctx.Process(target=worker_target,
                     args=(child, uuid, block_list, job["precision"], str(directory)))
                 process.start()
                 child.close()
@@ -207,7 +207,7 @@ class DensityMatrixBackend:
             for connection in self.connections:
                 response = self.receive(connection)
                 if not response.get("ready"):
-                    raise RuntimeError("Density-matrix worker did not initialize")
+                    raise RuntimeError("GPU sampling worker did not initialize")
                 self.evidence_rows.append(response)
         except BaseException:
             self.close()
@@ -215,7 +215,7 @@ class DensityMatrixBackend:
 
     def receive(self, connection):
         if not connection.poll(self.timeout):
-            raise TimeoutError("Density-matrix worker timed out")
+            raise TimeoutError("GPU sampling worker timed out")
         response = connection.recv()
         if "error" in response:
             raise RuntimeError(response["error"])
@@ -254,3 +254,27 @@ class DensityMatrixBackend:
                 process.join(timeout=2)
         for connection in self.connections:
             connection.close()
+
+
+class StatevectorShotsBackend(DensityMatrixBackend):
+    """Persistent per-GPU CUDA-Q processes with independent RNG streams."""
+    def __init__(self, block_list, job, directory):
+        from statevector_shot_worker import statevector_gpu_worker
+        if job["shots"] != 1000:
+            raise ValueError("Sampled statevector benchmark requires 1000 shots per partition")
+        super().__init__(block_list, job, directory, worker_target=statevector_gpu_worker)
+
+    def finish_evidence(self):
+        return dict(simulator="CUDA-Q nvidia", representation="statevector",
+                    workers=self.evidence_rows, gate_noise=False, memory_pooling=False,
+                    cpu_fallback=False, measurement="1000 shared Z-basis samples per partition; shot-weighted reduction",
+                    rng="independent deterministic seed per evaluation, partition and shot shard",
+                    execution="one persistent native statevector process per physical GPU")
+
+
+def make_backend(block_list, job, directory):
+    if job["backend"] == "statevector":
+        cls = StatevectorShotsBackend if job["shots"] else StatevectorBackend
+    else:
+        cls = DensityMatrixBackend
+    return cls(block_list, job, directory)

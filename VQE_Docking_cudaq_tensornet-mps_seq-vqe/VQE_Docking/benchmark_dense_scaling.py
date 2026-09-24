@@ -45,7 +45,10 @@ def configuration():
     counts = [int(x) for x in os.environ.get("VQE_DENSE_GPU_COUNTS", "1,2,4,8").split(",")]
     if not set(counts) <= set(GPU_COUNTS) or len(set(counts)) != len(counts) or 1 not in counts:
         raise ValueError("GPU counts must be distinct from 1,2,4,8, including 1")
-    modes = ["hamiltonian"] if backend == "statevector" else ["hamiltonian", "shots", "hybrid"]
+    shots = int(os.environ.get("VQE_DENSE_SHOTS", "0")) if backend == "statevector" else 1000
+    if backend == "statevector" and shots not in (0, 1000):
+        raise ValueError("Statevector expects analytic (0) or sampled (1000) shots")
+    modes = (["shots"] if shots else ["hamiltonian"]) if backend == "statevector" else ["hamiltonian", "shots", "hybrid"]
     if os.environ.get("VQE_DENSE_PARALLEL_MODES"):
         selected = os.environ["VQE_DENSE_PARALLEL_MODES"].split(",")
         if not set(selected) <= set(modes) or len(set(selected)) != len(selected):
@@ -53,11 +56,12 @@ def configuration():
         modes = selected
     return dict(schema=SCHEMA, profile=profile, backend=backend, precision=precision,
         proteins=catalog, gpu_counts=sorted(counts), parallel_modes=modes,
-        shots=0 if backend == "statevector" else 1000, evaluations=EVALUATIONS,
+        shots=shots, evaluations=EVALUATIONS,
         warmup_evaluations=WARMUPS, entanglement="linear", reps=REPS, gate_noise=False,
         optimizer=None, independent_repeats=1, scheduling="blocks first, then selected intra-block mode",
-        shot_definition="density: 1000 per nonidentity term, shared within each Hamiltonian batch; "
-                        "statevector: analytic, no shots",
+        shot_definition=("statevector: 1000 shared Z-basis samples per partition, divided across its GPUs"
+                         if backend == "statevector" and shots else
+                         "density: 1000 per nonidentity term, shared within each Hamiltonian batch; statevector: analytic, no shots"),
         timeout_s=int(os.environ.get("VQE_DENSE_TIMEOUT_S", "7200")))
 
 
@@ -66,11 +70,14 @@ def project_for(config):
 
 
 def code_provenance(config):
-    paths = [Path(__file__), CORE/"dense_scaling_common.py", CORE/"dense_scaling_backends.py",
+    paths = [Path(__file__), CORE/"dense_scaling_common.py", CORE/"dense_scaling_backends.py", CORE/"dense_shot_summary.py",
              CORE/"fixed_partition_energy.py", CORE/"benchmark_protein_shot_scaling.py",
              CORE/"protein_scaling_catalog.json", CORE.parent/"run_dense_backend.sh",
              CORE.parent/"setup_density_matrix.sh",
              project_for(config)/f"run_{config['backend']}_scaling.sh"]
+    if config["backend"] == "statevector" and config["shots"]:
+        paths.extend([CORE/"statevector_shot_worker.py",
+                      project_for(config)/"run_statevector_shots_scaling.sh"])
     install = os.environ.get("CUDAQ_LOCAL")
     if config["backend"] == "statevector" and install:
         paths.extend(sorted((Path(install)/"cudaq/lib").glob("libnvqir-*statevec-*.so")))
@@ -105,14 +112,14 @@ def prepare_workloads(root, identity):
 
 
 def preflight_worker(job_path):
-    from dense_scaling_backends import StatevectorBackend, DensityMatrixBackend
+    from dense_scaling_backends import make_backend
     job = read_json(job_path)
     directory = Path(job_path).parent
     # Four CX layers leave |01> (q0=1); nonsymmetric Z weights detect reversed bits.
     parameters = [math.pi] + [0.0]*19
     block = dict(block=0, num_qubits=2, terms=[["II", 0.5], ["IZ", 1.0], ["ZI", 2.0]],
                  parameters=[parameters]*EVALUATIONS)
-    adapter = (StatevectorBackend if job["backend"] == "statevector" else DensityMatrixBackend)([block], job, directory)
+    adapter = make_backend([block], job, directory)
     try:
         tasks = [dict(qpu=i, term_indices=[1,2], shots=job["shots"]) for i in range(job["gpus"])]
         adapter.prepare(block, tasks)
@@ -201,9 +208,9 @@ def worker(job_path):
     required = max(memory_requirement(b["num_qubits"], job["backend"], job["precision"])["required_bytes"] for b in bs)
     if min(int(float(g["memory.free"])*1024**2) for g in pool) < required:
         raise RuntimeError("Insufficient currently free GPU memory; case remains retryable")
-    from dense_scaling_backends import StatevectorBackend, DensityMatrixBackend
+    from dense_scaling_backends import make_backend
     references = exact_density_references(bs) if job["backend"] == "density_matrix" else None
-    adapter = (StatevectorBackend if job["backend"] == "statevector" else DensityMatrixBackend)(bs, job, directory)
+    adapter = make_backend(bs, job, directory)
     groups = allocate_groups(workload, job["gpus"])
     available = queue.Queue()
     for group in groups:
@@ -368,7 +375,7 @@ def run_case(directory, job, workload, pool):
         raise RuntimeError(f"Case exited {status}; inspect {directory/'run.log'}")
     result = read_json(directory/"worker_result.json")
     validate_result(result, job, workload)
-    if job["backend"] == "statevector" and job["gpus"] > 1:
+    if job["backend"] == "statevector" and job["shots"] == 0 and job["gpus"] > 1:
         baseline = read_json(directory.parent/"1gpu"/"result.json")
         delta = [a-b for a,b in zip(result["energies"], baseline["energies"])]
         scale = max(1, math.fsum(abs(c) for _,c in workload["terms"]))
@@ -407,6 +414,8 @@ def summarize(root, statuses):
         complete=sum(r["status"] == "complete" for r in statuses),
         skipped_memory=sum(r["status"] == "skipped_memory" for r in statuses),
         failed=sum(r["status"] == "failed" for r in statuses)))
+    from dense_shot_summary import write_whole_protein_scaling
+    write_whole_protein_scaling(root, statuses)
     evaluations = []
     for row in statuses:
         if row["status"] != "complete":

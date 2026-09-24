@@ -56,7 +56,7 @@ PY
 )"
   export LD_LIBRARY_PATH="$PYTHON_PREFIX/lib:$NVIDIA_LIBS:${LD_LIBRARY_PATH:-}"
 fi
-SHOTS=0
+SHOTS="${VQE_DENSE_SHOTS:-0}"
 if [ "$BACKEND" = density_matrix ]; then SHOTS=1000; fi
 OUTPUT="${VQE_DENSE_ROOT:-$PROJECT/GPU_scaling_${PROFILE//-/_}_${BACKEND}_${VQE_DENSE_PRECISION:-fp64}_${SHOTS}shots_10fixed}"
 mkdir -p "$OUTPUT"
