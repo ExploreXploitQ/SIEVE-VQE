@@ -15,6 +15,7 @@ graph-aware coordinate descent instead of stopping after Phase 1.
 """
 
 from __future__ import annotations
+from campaign_optimizer import optimizer_name as campaign_optimizer_name
 
 import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -23,7 +24,7 @@ from typing import List, Optional, Tuple
 
 import cudaq
 import numpy as np
-from scipy.optimize import minimize
+from campaign_optimizer import minimize, is_gradient_probe
 
 from .subspace_vqe import SubspaceVQE
 from .adapt_vqe import AdaptVQE, Op, _make_adapt_kernel
@@ -70,6 +71,31 @@ class SieveAdaptVQE(SubspaceVQE):
             )
         self._backend_hbatch_allocations: dict[int, List[int]] = {}
         self.checkpoint_manager = None
+
+    def get_readout_blocks(self, parameters):
+        """Rebuild local ADAPT kernels with the final operator/parameter alignment."""
+        if self.global_refinement or not hasattr(self, "_readout_ops"):
+            return None
+        parameters = np.asarray(parameters, dtype=float).reshape(-1)
+        if len(parameters) != len(self._readout_ops):
+            raise ValueError("Readout parameters do not match the final ADAPT operators")
+        blocks = getattr(self, "_block_readout_qubits", None)
+        if blocks is None:  # Backward-compatible optimization-complete checkpoint.
+            blocks = self._partition_hamiltonian_graph()
+            self._block_readout_qubits = blocks
+        owners = {q: k for k, block in enumerate(blocks) for q in block}
+        for _, q0, q1 in self._readout_ops:
+            if q1 is not None and owners[q0] != owners[q1]:
+                return None  # Never factorize a circuit with cross-block gates.
+        result = []
+        for qubits in blocks:
+            local = {q: i for i, q in enumerate(qubits)}
+            indices = [i for i, (_, q0, _) in enumerate(self._readout_ops) if q0 in local]
+            ops = [(gate, local[q0], None if q1 is None else local[q1])
+                   for i in indices for gate, q0, q1 in [self._readout_ops[i]]]
+            kernel, _ = _make_adapt_kernel(len(qubits), ops)
+            result.append((qubits, kernel, parameters[indices]))
+        return result
 
     def configure_checkpoint(self, manager) -> None:
         """Enable parent and per-block rolling checkpoints."""
@@ -184,6 +210,8 @@ class SieveAdaptVQE(SubspaceVQE):
             p = params_full.copy()
             p[subset_idx] = xk
             e = _observe(p)
+            if is_gradient_probe():
+                return float(e)
             energy_hist.append(e)
             params_hist.append(np.array(xk, copy=True))
             return e
@@ -207,7 +235,11 @@ class SieveAdaptVQE(SubspaceVQE):
                 raise _ES()
 
         try:
-            res = minimize(cost, params_full[subset_idx], method="cobyla",
+            from reverse_objectives import circuit_problem
+            cost.reverse_factory = lambda: circuit_problem(
+                kernel, block_hamiltonian if block_hamiltonian is not None else self.hamiltonian,
+                base=params_full, indices=subset_idx)
+            res = minimize(cost, params_full[subset_idx], method=campaign_optimizer_name(),
                            options={"maxiter": maxiter}, callback=cb)
             x_opt = np.array(res.x, dtype=float)
             e_opt = float(res.fun)
@@ -239,6 +271,8 @@ class SieveAdaptVQE(SubspaceVQE):
 
         def cost(xk):
             e = self._adapt_observe(kernel, np.array(xk, dtype=float))
+            if is_gradient_probe():
+                return float(e)
             energy_hist.append(e)
             params_hist.append(np.array(xk, copy=True))
             return e
@@ -262,7 +296,8 @@ class SieveAdaptVQE(SubspaceVQE):
                 raise _ES()
 
         try:
-            res = minimize(cost, params, method="cobyla",
+            cost.reverse_problem = (kernel, self.hamiltonian)
+            res = minimize(cost, params, method=campaign_optimizer_name(),
                            options={"maxiter": maxiter}, callback=cb)
             x_opt = np.array(res.x, dtype=float)
             e_opt = float(res.fun)
@@ -306,6 +341,8 @@ class SieveAdaptVQE(SubspaceVQE):
                 for op in saved.get("selected_ops", [])
             ]
             best_params = np.asarray(resume["best_params"], dtype=float)
+            self._readout_ops = saved_ops
+            self._block_readout_qubits = saved.get("readout_blocks")
             kernel, _ = _make_adapt_kernel(self.num_qubits, saved_ops)
             self.energy_history = list(resume.get("energy_history", []))
             self.nfev = int(saved.get("nfev", resume.get("iteration", 0)))
@@ -334,6 +371,7 @@ class SieveAdaptVQE(SubspaceVQE):
         print(f"{'='*60}")
 
         blocks = self._partition_hamiltonian_graph()
+        self._block_readout_qubits = [list(block) for block in blocks]
         print(f"Blocks: {blocks}")
 
         qiskit_sub_Hs = extract_block_hamiltonians(
@@ -381,6 +419,23 @@ class SieveAdaptVQE(SubspaceVQE):
             print(f"Running {len(blocks)} block-local ADAPT instances on "
                   f"{num_workers} GPU(s)")
 
+        # Establish all partition baselines before local optimization so the
+        # work ledger can reconstruct a chronological full-H product energy.
+        import work_trace as work
+        work.register_blocks(blocks)
+        if work.enabled():
+            for k, block in enumerate(blocks):
+                initial_kernel, _ = _make_adapt_kernel(len(block), [])
+                with work.scope(partition_id=k, logical_qubits=list(block),
+                                qubits=len(block), role='initialization',
+                                energy_scope='local_hamiltonian'):
+                    with work.Span('energy_evaluation', operation='SieveAdaptVQE.initial_block_energy',
+                                   parameters=[], parameter_count=0) as event:
+                        initial_energy = float(cudaq.observe(initial_kernel, cudaq_sub_Hs[k],
+                                                            shots_count=self.shots).expectation())
+                        event.result['energy'] = initial_energy
+                    work.block_energy(k, initial_energy, parameters=[], initial=True)
+
         def _run_block(k: int, qpu_ids: List[int]):
             """Run one block through its primary and backend-managed GPU group."""
             adapt_k = AdaptVQE(
@@ -405,7 +460,10 @@ class SieveAdaptVQE(SubspaceVQE):
                         {"block_index": k, "block_qubits": blocks[k]},
                     )
                 )
-            _, params_k, _, _ = adapt_k.run_vqe()
+            with work.scope(partition_id=k, logical_qubits=list(blocks[k]),
+                            qubits=len(blocks[k]), independent_partition=True,
+                            energy_scope='local_hamiltonian', stage_id='local'):
+                _, params_k, _, _ = adapt_k.run_vqe()
             return (adapt_k, params_k), list(qpu_ids)
 
         # Results are collected by block index (not completion order) so the
@@ -508,24 +566,12 @@ class SieveAdaptVQE(SubspaceVQE):
         best_params = np.array(all_params, dtype=float)
         combined_kernel, _ = _make_adapt_kernel(self.num_qubits, all_global_ops)
 
-        # Global convergence trace: blocks are independent, so the product
-        # state's energy at any point is the sum over blocks.  Take each block's
-        # RUNNING MINIMUM, right-pad the shorter traces with their final value,
-        # and sum elementwise.  The curve is non-increasing and ends exactly at
-        # total_energy = sum(block minima).
-        if block_traces:
-            runmins = []
-            for tr in block_traces:
-                acc, out = float("inf"), []
-                for e in tr:
-                    acc = min(acc, e)
-                    out.append(acc)
-                runmins.append(out or [float("inf")])
-            span = max(len(r) for r in runmins)
-            padded = [r + [r[-1]] * (span - len(r)) for r in runmins]
-            self.energy_history = [sum(col) for col in zip(*padded)]
-        else:
-            self.energy_history = [total_energy]
+        # Actual global checkpoint after all partitions finish. The detailed
+        # chronological curve is in global_energy_timeline.jsonl; aligning
+        # unrelated local evaluation indices does not represent elapsed time.
+        self.energy_history = [total_energy]
+        work.point('global_energy', energy=float(total_energy), energy_scope='full_hamiltonian',
+                   construction='optimized_partition_sum', all_partitions_available=True)
 
         print(f"\n{'='*60}")
         print(f"Sieve-ADAPT-VQE (block-local) complete")
@@ -600,7 +646,8 @@ class SieveAdaptVQE(SubspaceVQE):
                         {"refinement": "global"},
                     )
                 )
-            g_hist, g_params, g_kernel, _ = adapt_g.run_vqe()
+            with work.scope(stage_id='global', energy_scope='full_hamiltonian', independent_partition=False):
+                g_hist, g_params, g_kernel, _ = adapt_g.run_vqe()
             self.nfev += adapt_g.nfev
 
             if g_hist:
@@ -636,6 +683,7 @@ class SieveAdaptVQE(SubspaceVQE):
             "adaptive_iterations": True,
         }]
 
+        self._readout_ops = list(all_global_ops)
         top_results = [(total_energy, best_params)]
         if self.checkpoint_manager is not None:
             self.checkpoint_manager.save(
@@ -648,6 +696,7 @@ class SieveAdaptVQE(SubspaceVQE):
                     "kind": "sieve_adapt_vqe",
                     "phase": "optimization_complete",
                     "selected_ops": all_global_ops,
+                    "readout_blocks": self._block_readout_qubits,
                     "best_energy": total_energy,
                     "nfev": self.nfev,
                     "stage_summaries": self.stage_summaries,

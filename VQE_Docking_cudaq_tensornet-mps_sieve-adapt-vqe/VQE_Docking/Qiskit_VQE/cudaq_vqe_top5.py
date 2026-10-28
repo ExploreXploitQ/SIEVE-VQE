@@ -1,6 +1,7 @@
+from campaign_optimizer import optimizer_name as campaign_optimizer_name
 import numpy as np
 import cudaq
-from scipy.optimize import minimize
+from campaign_optimizer import minimize, is_gradient_probe
 import itertools
 from typing import Callable, Iterable, Sequence
 from qiskit.quantum_info import SparsePauliOp
@@ -392,7 +393,7 @@ class CUDAQVQE:
         # Ensure it's at least num_params + 2 to avoid trivial optimization
         min_required = self.kernel_param_count + 2
         maxiter = max(min_required, self.max_iterations)
-        res = minimize(self.cost_func, x0, method="cobyla", options={"maxiter": maxiter})
+        res = minimize(self.cost_func, x0, method=campaign_optimizer_name(), options={"maxiter": maxiter})
 
         sorted_results = sorted(self.iteration_results, key=lambda x: x[0])
         top_6_results = sorted_results[:6]

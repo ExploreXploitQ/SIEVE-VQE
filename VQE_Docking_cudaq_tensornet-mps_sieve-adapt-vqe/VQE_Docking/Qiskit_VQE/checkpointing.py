@@ -7,6 +7,7 @@ and derived structures have been written.
 """
 
 from __future__ import annotations
+from campaign_optimizer import optimizer_name as campaign_optimizer_name, protocol_name
 
 import json
 import os
@@ -67,6 +68,7 @@ class CheckpointManager:
     ) -> None:
         self.strategy_root = Path(strategy_root)
         self.metadata = dict(metadata or {})
+        self.metadata.update(optimizer=campaign_optimizer_name(), campaign=protocol_name())
         self.namespace = self._clean_namespace(namespace)
         suffix = f".{self.namespace}" if self.namespace else ""
         self.checkpoint_path = self.strategy_root / f"checkpoint_latest{suffix}.npz"

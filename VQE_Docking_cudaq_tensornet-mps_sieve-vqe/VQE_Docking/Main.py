@@ -13,6 +13,32 @@ import numpy as np
 from tkinter.constants import TRUE
 from typing import Dict, List, Tuple, Optional
 
+
+def _protein_list_from_manifest(default_proteins):
+    """Use the isolated test shard's exact protein list when configured."""
+    manifest_path = os.environ.get("VQE_PROTEIN_MANIFEST", "").strip()
+    if not manifest_path:
+        return default_proteins
+    with open(manifest_path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    entries = payload.get("proteins") if isinstance(payload, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(
+            "VQE_PROTEIN_MANIFEST must contain a non-empty 'proteins' list"
+        )
+    proteins = []
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise TypeError(f"Protein manifest entry {index} must be an object")
+        sequence = str(entry.get("sequence", "")).strip().upper()
+        protein_id = str(entry.get("protein_id", "")).strip()
+        if not sequence or not protein_id:
+            raise ValueError(
+                f"Protein manifest entry {index} lacks sequence/protein_id"
+            )
+        proteins.append((sequence, protein_id))
+    return proteins
+
 # GPU visibility and the CUDA-Q target are supplied by run.sh before import.
 
 # Use editable cudaq source from /home/fengy46/VQE_Docking_cudaq/cudaq instead of installed package.
@@ -141,7 +167,7 @@ def predict_protein_structure(
     # Measurement shots -- controls both VQE observe() calls and final bitstring readout.
     # shots > 0: shot-based sampling with noise (matches QDockBank real-hardware readout).
     # shots = -1: exact statevector readout (only feasible below ~28 qubits).
-    shared_shots = int(os.environ.get("VQE_SHOTS", "1000"))
+    shared_shots = int(os.environ.get("VQE_SHOTS", "-1"))
     shared_reps = 4                              # Ansatz repetition depth (= QDockBank reps)
 
     # NOTE: the MPS bond dimension (CUDAQ_MPS_MAX_BOND) is set PER STRATEGY inside
@@ -152,12 +178,12 @@ def predict_protein_structure(
     # See BOND_DIM at the top of the file ("auto" vs a fixed integer cap).
     shared_seed = VQE_SEED                       # NumPy/optimizer seed
     # Noise-aware stopping for the 200-shot objective evaluations.
-    shared_energy_tol = 1e-2                     # Minimum meaningful energy improvement
-    shared_use_gradient_optimizer = False         # Use L-BFGS-B gradient optimizer (all strategies)
+    shared_energy_tol = 1.0
+    shared_use_gradient_optimizer = False         # Use COBYLA gradient optimizer (all strategies)
 
     # Derived hyperparameters (based on shots)
-    shared_patience = 6  # Consecutive checks without meaningful improvement
-    shared_window = 10  # Recent objective transitions checked by COBYLA
+    shared_patience = 1  # legacy constructor field; central stopping has no patience
+    shared_window = 1  # legacy constructor field; no rolling-window checks
     shared_max_iter = max_iter                              # Max iterations (use raw max_iter=1000000)
     shared_max_epochs = int(
         os.environ.get("VQE_MAX_EPOCHS", str(shared_max_iter))
@@ -500,6 +526,7 @@ def predict_protein_structure(
             {
                 "protein_id": protein_id,
                 "strategy": strategy_name,
+                "recovery_state_schema": "mps_recovery_state.v1",
                 "num_qubits": qubit_count,
                 "shots": shared_shots,
             },
@@ -604,6 +631,12 @@ def predict_protein_structure(
         params_tmp = f"{params_file}.tmp.npy"
         np.save(params_tmp, final_params_array)
         os.replace(params_tmp, params_file)
+        from artifacts import save_artifacts
+        save_artifacts(vqe_instance, final_params_array, hamiltonian, strategy_root,
+                       protein_id, checkpoint_manager, ansatz)
+        from export_state import export_state
+        export_state(vqe_instance, final_params_array, hamiltonian, strategy_root,
+                     protein_id, strategy_name, checkpoint_manager, ansatz)
 
         energy_file = os.path.join(energy_dir, f"energy_list_{protein_id}.txt")
         with open(energy_file, "w") as file:
@@ -662,11 +695,21 @@ def predict_protein_structure(
         with open(meta_path, "w") as fh:
             json.dump(metadata, fh, indent=2)
 
+        if shared_shots == -1:
+            # Energy-only analytic campaign: do not materialize or sample readout.
+            checkpoint_manager.mark_completed({"optimization_only": True,
+                "objective_shots": -1, "readout_performed": False})
+            print(f"[{protein_id}] Analytic optimization and state export complete.")
+            continue
+
         # Probability distribution and derived structures. Readout uses the same
         # shared_shots knob: >0 -> sampling (any qubit count; matches QDockBank
         # hardware), -1 -> exact statevector (small n only). The VQE energy above
         # uses the same 200-shot statistical noise as the objective above.
-        state_calculator = CudaqStateCalculator(ansatz, shots=shared_shots)
+        state_calculator = CudaqStateCalculator(
+            ansatz, shots=shared_shots,
+            block_provider=getattr(vqe_instance, "get_readout_blocks", None),
+            metrics_path=os.path.join(strategy_root, "readout_metrics.jsonl"))
 
         probability_distribution = state_calculator.get_probability_distribution(final_params)
 
@@ -799,6 +842,8 @@ def main():
         ("SLSRVMIHVFSDGV", "6udv"),  # 14 res, QDockBank 102q/depth 413
     ]
 
+    protein_list = _protein_list_from_manifest(protein_list)
+
     protein_filter_raw = os.environ.get("VQE_PROTEIN_FILTER", "").strip()
     if protein_filter_raw:
         requested_proteins = {
@@ -826,6 +871,10 @@ def main():
 
 
     # Log execution times for each protein
+    if os.environ.get("VQE_PROTEIN_MANIFEST"):
+        with open(os.environ["VQE_PROTEIN_MANIFEST"]) as manifest_file:
+            protein_list = [(p["sequence"], p["protein_id"]) for p in json.load(manifest_file)["proteins"]]
+
     log_file_path = os.environ.get("VQE_EXECUTION_LOG", "execution_time_log.txt")
     log_parent = os.path.dirname(os.path.abspath(log_file_path))
     os.makedirs(log_parent, exist_ok=True)
@@ -847,5 +896,4 @@ def main():
 
 if __name__ == '__main__':
     main()
-    if cudaq.mpi.is_initialized():
-        cudaq.mpi.finalize()
+    # Single-process launch; no MPI teardown needed.

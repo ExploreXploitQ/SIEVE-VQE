@@ -10,10 +10,11 @@ Key features:
 - Alternating epoch offsets for comprehensive parameter space coverage
 - ThreadPoolExecutor-based work queue for multi-GPU parallelization
 - Three-level early stopping: block, global refinement, and epoch
-- Optional L-BFGS-B gradient optimization with parameter-shift gradients
+- Optional COBYLA gradient optimization with parameter-shift gradients
 """
 
 from __future__ import annotations
+from campaign_optimizer import optimizer_name as campaign_optimizer_name, outer_energy_tolerance as campaign_outer_energy_tolerance
 
 from typing import List, Tuple, Callable
 import threading
@@ -21,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from queue import Queue
 import numpy as np
 import cudaq
-from scipy.optimize import minimize
+from campaign_optimizer import minimize, is_gradient_probe
 
 from .efficientsu2 import efficient_su2_cudaq
 from .graph_mincut import min_xfrac_partition, extract_block_hamiltonians
@@ -104,7 +105,7 @@ class SubspaceVQE:
             force_sequential: Force sequential mode even with multiple GPUs (for testing)
             use_hamiltonian_blocking: Use Hamiltonian-aware graph partitioning for blocks
             min_block_size: Minimum qubit count per block (for merging small communities)
-            use_gradient_optimizer: Use L-BFGS-B with parameter-shift gradients (default: False/COBYLA)
+            use_gradient_optimizer: Use COBYLA with parameter-shift gradients (default: False/COBYLA)
             total_budget: When set, activates Option B (function-eval fair) mode: overrides
                 block_maxiter = total_budget // num_blocks, max_epochs=1, global_refinement=False
                 after graph partitioning determines num_blocks. Gives the same total circuit
@@ -143,7 +144,7 @@ class SubspaceVQE:
         self._hamiltonian_blocks_cache = None
         self.qiskit_hamiltonian = qiskit_hamiltonian
 
-        # L-BFGS-B gradient optimizer settings
+        # COBYLA gradient optimizer settings
         self.use_gradient_optimizer = use_gradient_optimizer
 
         # Option B fair-comparison budget: total circuit evaluations = baseline's max_iter.
@@ -658,6 +659,8 @@ class SubspaceVQE:
             e = self._evaluate_block_energy_local(
                 k, np.array(x, dtype=float), assigned_qpus
             )
+            if is_gradient_probe():
+                return float(e)
             with self._nfev_lock:
                 self.nfev += 1
             energy_hist.append(e)
@@ -679,9 +682,10 @@ class SubspaceVQE:
             if no_improve >= self.block_patience:
                 raise SubspaceVQE.EarlyStop()
 
+        cost.reverse_problem = (self._block_kernels[k], self._block_cudaq_hamiltonians[k])
         try:
             result = minimize(
-                cost, params_init, method="COBYLA",
+                cost, params_init, method=campaign_optimizer_name(),
                 options={"maxiter": self.block_maxiter, "disp": False},
                 callback=callback,
             )
@@ -993,7 +997,7 @@ class SubspaceVQE:
 
         Supports two optimization methods:
         - COBYLA (default): Derivative-free optimization
-        - L-BFGS-B (use_gradient_optimizer=True): Gradient-based with parameter-shift rule
+        - COBYLA (use_gradient_optimizer=True): Gradient-based with parameter-shift rule
 
         Args:
             theta_full: Full parameter vector (all qubits)
@@ -1026,11 +1030,13 @@ class SubspaceVQE:
                 energy = self._evaluate_energy_hbatch(theta_temp, num_h_gpus, helper_executor)
             else:
                 energy = self._evaluate_energy(theta_temp, qpu_id=qpu_id)
+            if is_gradient_probe():
+                return float(energy)
             block_energy_history.append(energy)
             block_params_history.append(theta_b.copy())
             return energy
 
-        # Gradient function for L-BFGS-B: compute gradients for block parameters only
+        # Gradient function for COBYLA: compute gradients for block parameters only
         def gradient_func_block(theta_b):
             theta_temp = theta_full.copy()
             theta_temp[block_param_indices] = theta_b
@@ -1064,9 +1070,9 @@ class SubspaceVQE:
 
         # Choose optimization method
         if self.use_gradient_optimizer:
-            # L-BFGS-B with parameter-shift gradients
+            # COBYLA with parameter-shift gradients
             # Derive tolerances from energy_tol (consistent with CUDAQVQE)
-            optimizer_method = "L-BFGS-B"
+            optimizer_method = campaign_optimizer_name()
             optimizer_options = {
                 "maxiter": maxiter,
                 "ftol": self.energy_tol,           # Function tolerance = energy_tol
@@ -1074,11 +1080,11 @@ class SubspaceVQE:
                 "disp": False,
             }
             jac = gradient_func_block
-            # Parameter bounds for L-BFGS-B (unbounded by default)
+            # Parameter bounds for COBYLA (unbounded by default)
             bounds = None
         else:
             # COBYLA (derivative-free)
-            optimizer_method = "COBYLA"
+            optimizer_method = campaign_optimizer_name()
             optimizer_options = {"maxiter": maxiter, "disp": False}
             jac = None
             bounds = None
@@ -1104,7 +1110,7 @@ class SubspaceVQE:
             theta_optimized = theta_full.copy()
             theta_optimized[block_param_indices] = best_block_params
             final_energy = block_energy_history[best_idx]
-            method_name = "L-BFGS-B" if self.use_gradient_optimizer else "COBYLA"
+            method_name = campaign_optimizer_name() if self.use_gradient_optimizer else campaign_optimizer_name()
             print(f"      Early stop ({method_name}) at {len(block_energy_history)} iters (ΔE < {self.energy_tol:.2e})")
 
         # Ensure we return the best parameters seen during optimization
@@ -1348,7 +1354,7 @@ class SubspaceVQE:
 
         Supports two optimization methods:
         - COBYLA (default): Derivative-free optimization
-        - L-BFGS-B (use_gradient_optimizer=True): Gradient-based with parameter-shift rule
+        - COBYLA (use_gradient_optimizer=True): Gradient-based with parameter-shift rule
 
         Args:
             theta_init: Starting parameters
@@ -1357,7 +1363,7 @@ class SubspaceVQE:
             theta_refined: Best parameters found during refinement
             energy: Best (lowest) energy
         """
-        method_name = "L-BFGS-B" if self.use_gradient_optimizer else "COBYLA"
+        method_name = campaign_optimizer_name() if self.use_gradient_optimizer else campaign_optimizer_name()
         print(f"  ⚙️  Global refinement ({method_name}, maxiter={self.global_maxiter})")
 
         # Determine if we should use Hamiltonian batching
@@ -1400,6 +1406,8 @@ class SubspaceVQE:
         def cost_func_global(xk):
             # Enable Hamiltonian batching for multi-GPU acceleration
             en = self._evaluate_energy(xk, use_hamiltonian_batching=use_batching)
+            if is_gradient_probe():
+                return float(en)
             global_energy_history.append(en)
             global_params_history.append(np.array(xk, dtype=float))
             return en
@@ -1429,9 +1437,9 @@ class SubspaceVQE:
 
         # Choose optimization method
         if self.use_gradient_optimizer:
-            # L-BFGS-B with parameter-shift gradients
+            # COBYLA with parameter-shift gradients
             # Derive tolerances from energy_tol (consistent with CUDAQVQE)
-            optimizer_method = "L-BFGS-B"
+            optimizer_method = campaign_optimizer_name()
             optimizer_options = {
                 "maxiter": self.global_maxiter,
                 "ftol": self.energy_tol,           # Function tolerance = energy_tol
@@ -1442,7 +1450,7 @@ class SubspaceVQE:
             bounds = None
         else:
             # COBYLA (derivative-free)
-            optimizer_method = "COBYLA"
+            optimizer_method = campaign_optimizer_name()
             optimizer_options = {"maxiter": self.global_maxiter, "disp": False}
             jac = None
             bounds = None
@@ -1549,7 +1557,7 @@ class SubspaceVQE:
         print(f"Execution mode: {self.execution_mode}")
         if self.use_parallel and not _do_block_local:
             print(f"Parallel workers: {self.num_parallel_workers}")
-        optimizer_name = "L-BFGS-B (gradient)" if self.use_gradient_optimizer else "COBYLA (derivative-free)"
+        optimizer_name = "COBYLA (gradient)" if self.use_gradient_optimizer else "COBYLA (derivative-free)"
         print(f"Optimizer: {optimizer_name}")
         if self.use_hamiltonian_blocking:
             print(f"Blocking strategy: Hamiltonian-aware (graph partitioning)")
@@ -1574,6 +1582,7 @@ class SubspaceVQE:
             [p.copy() for p in self._block_params] if _do_block_local else None
         )
         epoch_no_improve_count = 0
+        previous_epoch_energy = None
 
         # ----------------------------------------------------------------
         # Main optimization loop
@@ -1720,9 +1729,10 @@ class SubspaceVQE:
             else:
                 epoch_no_improve_count += 1
                 print(f"  No improvement for {epoch_no_improve_count} consecutive epoch(s)")
-            if epoch_no_improve_count >= self.epoch_patience:
-                print(f"\n  Epoch early stopping: no new best for "
-                      f"{self.epoch_patience} consecutive epochs")
+            epoch_delta = float("inf") if previous_epoch_energy is None else abs(previous_epoch_energy-energy_refined)
+            previous_epoch_energy = float(energy_refined)
+            if epoch_delta < campaign_outer_energy_tolerance():
+                print(f"\n  Epoch early stopping: |delta E| = {epoch_delta:.3g} below tolerance")
                 break
 
         # Final summary

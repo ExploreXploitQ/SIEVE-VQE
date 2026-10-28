@@ -1,0 +1,589 @@
+{
+ "method": "sieve-adapt-vqe",
+ "proteins": [
+  {
+   "sequence": "DGPHGM",
+   "protein_id": "1e2k",
+   "residues": 6,
+   "qdockbank_hardware_qubits": 23,
+   "simulation_qubits": 18,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "AQITMGMPY",
+   "protein_id": "1e2l",
+   "residues": 9,
+   "qdockbank_hardware_qubits": 54,
+   "simulation_qubits": 49,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "SAPLRVYVE",
+   "protein_id": "1gx8",
+   "residues": 9,
+   "qdockbank_hardware_qubits": 54,
+   "simulation_qubits": 49,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "SIHSYS",
+   "protein_id": "1hdq",
+   "residues": 6,
+   "qdockbank_hardware_qubits": 23,
+   "simulation_qubits": 18,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "TAGATSANE",
+   "protein_id": "1m7y",
+   "residues": 9,
+   "qdockbank_hardware_qubits": 54,
+   "simulation_qubits": 49,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "PWWERYQP",
+   "protein_id": "1ppi",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "QQTMLRV",
+   "protein_id": "1qin",
+   "residues": 7,
+   "qdockbank_hardware_qubits": 38,
+   "simulation_qubits": 33,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "ELISNSSDALDKI",
+   "protein_id": "1yc4",
+   "residues": 13,
+   "qdockbank_hardware_qubits": 92,
+   "simulation_qubits": 87,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "LLDTGADDTV",
+   "protein_id": "1zsf",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "LIDTGADDTV",
+   "protein_id": "2avo",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "AFPAVSAGIYGC",
+   "protein_id": "2bfq",
+   "residues": 12,
+   "qdockbank_hardware_qubits": 82,
+   "simulation_qubits": 77,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "EDACQGDSGG",
+   "protein_id": "2bok",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "HCSAGIGRSGT",
+   "protein_id": "2qbs",
+   "residues": 11,
+   "qdockbank_hardware_qubits": 72,
+   "simulation_qubits": 67,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "ATFTIT",
+   "protein_id": "2v25",
+   "residues": 6,
+   "qdockbank_hardware_qubits": 23,
+   "simulation_qubits": 18,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "EDACQGDSGG",
+   "protein_id": "2vwo",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "GAVEDGATMTFF",
+   "protein_id": "2xxx",
+   "residues": 12,
+   "qdockbank_hardware_qubits": 82,
+   "simulation_qubits": 77,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "ELISNSSDAL",
+   "protein_id": "3b26",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "VKDRS",
+   "protein_id": "3ckz",
+   "residues": 5,
+   "qdockbank_hardware_qubits": 12,
+   "simulation_qubits": 7,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "YLVTHLMGADLNNI",
+   "protein_id": "3d7z",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "YLVTHLMGAD",
+   "protein_id": "3d83",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "HNDPGWI",
+   "protein_id": "3dx3",
+   "residues": 7,
+   "qdockbank_hardware_qubits": 38,
+   "simulation_qubits": 33,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "RYRDV",
+   "protein_id": "3eax",
+   "residues": 5,
+   "qdockbank_hardware_qubits": 12,
+   "simulation_qubits": 7,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "IQFHFH",
+   "protein_id": "3ibi",
+   "residues": 6,
+   "qdockbank_hardware_qubits": 23,
+   "simulation_qubits": 18,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "VCHASAWD",
+   "protein_id": "3nxq",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "GIKAVM",
+   "protein_id": "3s0b",
+   "residues": 6,
+   "qdockbank_hardware_qubits": 23,
+   "simulation_qubits": 18,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "IEGVPESN",
+   "protein_id": "3tcg",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "LLDTGADDTV",
+   "protein_id": "3vf7",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "VVLPYMKHGDLRNF",
+   "protein_id": "4aoi",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "VRDQAEHLKTAVQM",
+   "protein_id": "4cig",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "ILMELMAGGDLKSF",
+   "protein_id": "4clj",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "GLAWSYYIGYL",
+   "protein_id": "4f5y",
+   "residues": 11,
+   "qdockbank_hardware_qubits": 72,
+   "simulation_qubits": 67,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "PVHTAVGTVGTAPL",
+   "protein_id": "4fp1",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "DYLEAYGKGGVKA",
+   "protein_id": "4jpx",
+   "residues": 13,
+   "qdockbank_hardware_qubits": 92,
+   "simulation_qubits": 87,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "DYLEAYGKGGVKAK",
+   "protein_id": "4jpy",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "LLDTGADDTV",
+   "protein_id": "4mc1",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "NIGGF",
+   "protein_id": "4mo4",
+   "residues": 5,
+   "qdockbank_hardware_qubits": 12,
+   "simulation_qubits": 7,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "SLTTPPLL",
+   "protein_id": "4q87",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "IEGLEGAGKTTARN",
+   "protein_id": "4tmk",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "GSYSDVSI",
+   "protein_id": "4xaq",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "DACQGDSGG",
+   "protein_id": "4y79",
+   "residues": 9,
+   "qdockbank_hardware_qubits": 54,
+   "simulation_qubits": 49,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "GGPNGWKV",
+   "protein_id": "4zb8",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "CDLCSVT",
+   "protein_id": "5c28",
+   "residues": 7,
+   "qdockbank_hardware_qubits": 38,
+   "simulation_qubits": 33,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "RKLGRGKYSEVFE",
+   "protein_id": "5cqu",
+   "residues": 13,
+   "qdockbank_hardware_qubits": 92,
+   "simulation_qubits": 87,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "FDGKGGILAHA",
+   "protein_id": "5cxa",
+   "residues": 11,
+   "qdockbank_hardware_qubits": 72,
+   "simulation_qubits": 67,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "LLNTGADDTV",
+   "protein_id": "5kqx",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "LLNTGADDTV",
+   "protein_id": "5kr2",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "MIITEYMENGALDK",
+   "protein_id": "5nkb",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "MIITEYMENGAL",
+   "protein_id": "5nkc",
+   "residues": 12,
+   "qdockbank_hardware_qubits": 82,
+   "simulation_qubits": 77,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "MIITEYMENGA",
+   "protein_id": "5nkd",
+   "residues": 11,
+   "qdockbank_hardware_qubits": 72,
+   "simulation_qubits": 67,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "SLTTPPLL",
+   "protein_id": "5tya",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "LRKANG",
+   "protein_id": "6czf",
+   "residues": 6,
+   "qdockbank_hardware_qubits": 23,
+   "simulation_qubits": 18,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "AKQRLKCASL",
+   "protein_id": "6ezq",
+   "residues": 10,
+   "qdockbank_hardware_qubits": 63,
+   "simulation_qubits": 58,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "RNNGHSVQLTL",
+   "protein_id": "6g98",
+   "residues": 11,
+   "qdockbank_hardware_qubits": 72,
+   "simulation_qubits": 67,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "VYSSGIPL",
+   "protein_id": "6p86",
+   "residues": 8,
+   "qdockbank_hardware_qubits": 46,
+   "simulation_qubits": 41,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "SLSRVMIHVFSDGV",
+   "protein_id": "6udv",
+   "residues": 14,
+   "qdockbank_hardware_qubits": 102,
+   "simulation_qubits": 97,
+   "dataset": "QDockBank"
+  },
+  {
+   "sequence": "TTYADFIASGRTGRRNAIHD",
+   "protein_id": "1RDQ-I-E",
+   "residues": 20,
+   "simulation_qubits": 171,
+   "max_circuit_qubits": 67,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "PPVIAPRPEHTKSIYTRS",
+   "protein_id": "2DF6-C-A",
+   "residues": 18,
+   "simulation_qubits": 145,
+   "max_circuit_qubits": 56,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "RARTEDYLKRKIRSRPERAELVRMHILEET",
+   "protein_id": "2V52-M-B",
+   "residues": 30,
+   "simulation_qubits": 335,
+   "max_circuit_qubits": 139,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "IPPPPPLIPPPPPLPG",
+   "protein_id": "2V8F-C-A",
+   "residues": 16,
+   "simulation_qubits": 120,
+   "max_circuit_qubits": 46,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "QVDSVQRWMEDLKLMTE",
+   "protein_id": "3RO3-B-A",
+   "residues": 17,
+   "simulation_qubits": 132,
+   "max_circuit_qubits": 51,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "EADCGLRPLFEKKSLEDKTERELLESY",
+   "protein_id": "3VXE-L-H",
+   "residues": 27,
+   "simulation_qubits": 280,
+   "max_circuit_qubits": 115,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "EVGLSYLMKEEIQDEEDDDDYVE",
+   "protein_id": "4CAY-C-A",
+   "residues": 23,
+   "simulation_qubits": 215,
+   "max_circuit_qubits": 86,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "DATETADAMNREVSSLKNKLRRGDLPFVV",
+   "protein_id": "4CFQ-R-C",
+   "residues": 29,
+   "simulation_qubits": 316,
+   "max_circuit_qubits": 131,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "QDELSQRLARLRDQV",
+   "protein_id": "4TXR-B-A",
+   "residues": 15,
+   "simulation_qubits": 108,
+   "max_circuit_qubits": 41,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "QLLHSDHMEMEPETMETKSVTDYFSK",
+   "protein_id": "4WND-B-A",
+   "residues": 26,
+   "simulation_qubits": 263,
+   "max_circuit_qubits": 107,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "TRYENITFNCCNHCQGELIAL",
+   "protein_id": "5H3J-B-A",
+   "residues": 21,
+   "simulation_qubits": 185,
+   "max_circuit_qubits": 73,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "SMIRTMLQGKLHRVKVTHADLHYEG",
+   "protein_id": "5LS7-A-B",
+   "residues": 25,
+   "simulation_qubits": 247,
+   "max_circuit_qubits": 100,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "ILKRCKTYDDCKDVCKARKGKCEFGICKCMIK",
+   "protein_id": "6MRQ-I-A",
+   "residues": 32,
+   "simulation_qubits": 373,
+   "max_circuit_qubits": 156,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "SSPTSEIGRHLAQLGDSYSVRFQN",
+   "protein_id": "6YLD-B-A",
+   "residues": 24,
+   "simulation_qubits": 231,
+   "max_circuit_qubits": 93,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "ESQEDIIRNIARHLAQVGDSMDRSIPPG",
+   "protein_id": "7QTW-B-A",
+   "residues": 28,
+   "simulation_qubits": 298,
+   "max_circuit_qubits": 123,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "RKSIRIGPGQAFYATGDIIGDI",
+   "protein_id": "8AED-D-A",
+   "residues": 22,
+   "simulation_qubits": 200,
+   "max_circuit_qubits": 80,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "GTSSGSAFSADDLMSIDLAEQMANDSDDSIS",
+   "protein_id": "8K00-B-A",
+   "residues": 31,
+   "simulation_qubits": 354,
+   "max_circuit_qubits": 148,
+   "dataset": "Propedia26"
+  },
+  {
+   "sequence": "LDLETLAPYIPMDGEDFQL",
+   "protein_id": "8Q6E-B-A",
+   "residues": 19,
+   "simulation_qubits": 158,
+   "max_circuit_qubits": 62,
+   "dataset": "Propedia26"
+  }
+ ]
+}

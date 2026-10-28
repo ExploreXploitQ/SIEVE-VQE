@@ -1,4 +1,5 @@
 from __future__ import annotations
+from campaign_optimizer import optimizer_name as campaign_optimizer_name
 
 import gc
 import math
@@ -10,7 +11,7 @@ import cudaq
 import numpy as np
 from cudaq import spin
 from qiskit.quantum_info import SparsePauliOp
-from scipy.optimize import minimize
+from campaign_optimizer import minimize, is_gradient_probe
 
 from .custom_ansatz import improved_efficient_su2_cudaq
 from .efficientsu2 import efficient_su2_cudaq
@@ -590,6 +591,8 @@ class CUDAQVQE:
     def cost_func(self, params: np.ndarray) -> float:
         t0 = time.perf_counter()
         energy = self.observe_energy(params)
+        if is_gradient_probe():
+            return float(energy)
         dt = time.perf_counter() - t0
         self.energy_list.append(energy)
         self._stage_energy.append(energy)
@@ -736,8 +739,8 @@ class CUDAQVQE:
 
             try:
                 if self.use_gradient_optimizer:
-                    # Use gradient-based optimizer (L-BFGS-B with parameter-shift gradients)
-                    print(f"[Stage {stage_idx}] Using gradient-based optimizer (L-BFGS-B + parameter-shift)")
+                    # Use gradient-based optimizer (COBYLA with parameter-shift gradients)
+                    print(f"[Stage {stage_idx}] Using gradient-based optimizer (COBYLA + parameter-shift)")
                     grad_optimizer = GradientBasedVQEOptimizer(
                         kernel=self.kernel,
                         hamiltonian=self.hamiltonian,
@@ -764,12 +767,12 @@ class CUDAQVQE:
                     stage_best_params = np.array(stage_best_params, dtype=float)
                 else:
                     # Use derivative-free optimizer (COBYLA)
-                    print(f"[Stage {stage_idx}] Using derivative-free optimizer (COBYLA)")
+                    print(f"[Stage {stage_idx}] Using {campaign_optimizer_name()} via campaign adapter")
                     callback = self._stage_callback if self.use_adaptive_iterations else None
                     res = minimize(
                         self.cost_func,
                         x0,
-                        method="cobyla",
+                        method=campaign_optimizer_name(),
                         options={"maxiter": self.max_iterations},
                         callback=callback,
                     )

@@ -20,13 +20,14 @@ Outer stopping: gradient threshold on pool gradients.
 """
 
 from __future__ import annotations
+from campaign_optimizer import optimizer_name as campaign_optimizer_name, outer_energy_tolerance as campaign_outer_energy_tolerance
 
 import time
 from typing import List, Optional, Tuple
 
 import cudaq
 import numpy as np
-from scipy.optimize import minimize
+from campaign_optimizer import minimize, is_gradient_probe
 
 
 # Type alias: (gate_name, qubit_a, qubit_b_or_None)
@@ -178,7 +179,7 @@ class AdaptVQE:
         self.hamiltonian = hamiltonian
         self.num_qubits = int(num_qubits)
         self.gradient_threshold = float(gradient_threshold)
-        self.eigenvalue_threshold = float(eigenvalue_threshold)
+        self.eigenvalue_threshold = campaign_outer_energy_tolerance()
         self.max_iterations = max_iterations
         self.max_iter = int(max_iter)
         self.energy_tol = float(energy_tol)
@@ -444,6 +445,8 @@ class AdaptVQE:
 
         def cost(params):
             e = self._observe(kernel, params.tolist())
+            if is_gradient_probe():
+                return float(e)
             energy_log.append(e)
             history.append((e, params.copy()))
             best_e, best_p = min(history, key=lambda item: item[0])
@@ -479,8 +482,9 @@ class AdaptVQE:
             if no_improve_count[0] >= self.patience:
                 raise EarlyStop()
 
+        cost.reverse_problem = (kernel, self.hamiltonian)
         try:
-            minimize(cost, x0, method="cobyla",
+            minimize(cost, x0, method=campaign_optimizer_name(),
                      options={"maxiter": self.max_iter},
                      callback=callback)
         except EarlyStop:
@@ -683,19 +687,6 @@ class AdaptVQE:
                 best_params = self.params.copy()
                 best_ops = list(self.selected_ops)
 
-            if energy < significant_best_energy - self.energy_tol:
-                significant_best_energy = energy
-                no_improve = 0
-                print(f"  Meaningful improvement: best={best_energy:.6f}")
-            else:
-                no_improve += 1
-                print(f"  No improvement > {self.energy_tol:.1e} "
-                      f"({no_improve}/{self.patience})")
-                if no_improve >= self.patience:
-                    print(f"\nADAPT converged: no energy improvement > {self.energy_tol:.1e} "
-                          f"for {self.patience} consecutive steps")
-                    break
-
             top_results.append((energy, self.params.copy()))
             self.adapt_steps += 1
             step += 1
@@ -723,6 +714,18 @@ class AdaptVQE:
         print(f"Final ansatz size: {len(self.selected_ops)} operators")
         print(f"Best energy: {best_energy:.6f}")
         print(f"{'='*60}\n")
+
+        # A zero-gradient reference can converge before any COBYLA solve.
+        # Return its actual finite energy instead of the untouched +inf sentinel.
+        if not np.isfinite(best_energy):
+            best_ops = list(self.selected_ops)
+            best_params = self.params.copy()
+            reference_kernel, _ = _make_adapt_kernel(self.num_qubits, best_ops)
+            best_energy = self._observe(reference_kernel, best_params.tolist())
+            if not np.isfinite(best_energy):
+                raise RuntimeError("Reference-state energy is nonfinite")
+            self.energy_history.append(best_energy)
+            top_results.append((best_energy, best_params.copy()))
 
         if best_ops:
             best_kernel, _ = _make_adapt_kernel(self.num_qubits, best_ops)

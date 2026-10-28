@@ -1,3 +1,4 @@
+from campaign_optimizer import optimizer_name as campaign_optimizer_name
 # --*-- conding:utf-8 --*--
 # @Time : 12/9/24 1:49 PM
 # @Author : Yuqi Zhang
@@ -6,7 +7,7 @@
 
 import numpy as np
 from qiskit.circuit.library import EfficientSU2
-from scipy.optimize import minimize
+from campaign_optimizer import minimize, is_gradient_probe
 from qiskit_ibm_runtime import Session
 from qiskit_ibm_runtime import EstimatorV2 as Estimator
 from qiskit_ibm_runtime import Sampler
@@ -134,7 +135,7 @@ class VQE5:
             estimator.options.default_shots = self.shots
 
             res = minimize(self.cost_func, x0, args=(ansatz_isa, hamiltonian_isa, estimator),
-                           method="cobyla", options={'maxiter': self.maxiter})
+                           method=campaign_optimizer_name(), options={'maxiter': self.maxiter})
 
         sorted_results = sorted(self.iteration_results, key=lambda x: x[0])
         top_6_results = sorted_results[:6]

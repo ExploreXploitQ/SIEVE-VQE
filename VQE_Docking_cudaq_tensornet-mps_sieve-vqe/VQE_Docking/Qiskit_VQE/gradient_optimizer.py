@@ -6,13 +6,14 @@ optimized for single-GPU execution with batched observe() calls.
 """
 
 from __future__ import annotations
+from campaign_optimizer import optimizer_name as campaign_optimizer_name
 
 import time
 from typing import Callable, List, Tuple
 
 import cudaq
 import numpy as np
-from scipy.optimize import minimize
+from campaign_optimizer import minimize, is_gradient_probe
 
 
 class ParameterShiftGradient:
@@ -191,17 +192,17 @@ class ParameterShiftGradient:
 
 class GradientBasedVQEOptimizer:
     """
-    VQE optimizer using L-BFGS-B with GPU-batched parameter-shift gradients.
+    VQE optimizer using COBYLA with GPU-batched parameter-shift gradients.
 
     This optimizer leverages:
     1. Analytical gradients via parameter-shift rule (more accurate than COBYLA)
     2. GPU batching for parallel gradient computation
-    3. L-BFGS-B quasi-Newton method (faster convergence than COBYLA)
+    3. COBYLA quasi-Newton method (faster convergence than COBYLA)
     4. Adaptive early stopping based on energy plateau detection (same as COBYLA)
     """
 
     class EarlyStop(Exception):
-        """Internal sentinel exception used to abort L-BFGS-B optimization early."""
+        """Internal sentinel exception used to abort COBYLA optimization early."""
 
     def __init__(
         self,
@@ -329,7 +330,7 @@ class GradientBasedVQEOptimizer:
         bounds: List[Tuple[float, float]] | None = None,
     ) -> Tuple[np.ndarray, float]:
         """
-        Run L-BFGS-B optimization with adaptive early stopping.
+        Run COBYLA optimization with adaptive early stopping.
 
         Args:
             initial_params: Starting parameter vector
@@ -353,7 +354,7 @@ class GradientBasedVQEOptimizer:
                 fun=self.cost_function,
                 x0=initial_params,
                 jac=self.gradient_function,
-                method="L-BFGS-B",
+                method=campaign_optimizer_name(),
                 bounds=bounds,
                 callback=callback,
                 options={
@@ -368,7 +369,7 @@ class GradientBasedVQEOptimizer:
             final_energy = result.fun
 
             # Check if any earlier iteration found a better energy than the
-            # final result (can happen if L-BFGS-B overshoots near convergence)
+            # final result (can happen if COBYLA overshoots near convergence)
             if self.energy_history:
                 best_idx = int(np.argmin(self.energy_history))
                 best_hist_energy = self.energy_history[best_idx]
@@ -376,7 +377,7 @@ class GradientBasedVQEOptimizer:
                     optimized_params = self.params_history[best_idx]
                     final_energy = best_hist_energy
 
-            print(f"\nL-BFGS-B optimization completed:")
+            print(f"\nCOBYLA optimization completed:")
             print(f"  Total iterations: {self.iteration_count}")
             print(f"  Final energy: {final_energy:.6f}")
             print(f"  Success: {result.success}")
@@ -394,7 +395,7 @@ class GradientBasedVQEOptimizer:
             best_energy = self.energy_history[best_idx]
             best_params = self.params_history[best_idx]
 
-            print(f"\nL-BFGS-B optimization stopped early (adaptive):")
+            print(f"\nCOBYLA optimization stopped early (adaptive):")
             print(f"  Total iterations: {self.iteration_count}")
             print(f"  Best energy: {best_energy:.6f} (at iteration {best_idx + 1})")
             print(f"  Reason: No improvement > {self.energy_tol:.2e} for {self.patience} consecutive checks")

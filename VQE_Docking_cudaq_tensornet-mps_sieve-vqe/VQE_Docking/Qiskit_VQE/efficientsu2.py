@@ -262,4 +262,7 @@ def efficient_su2_cudaq(
     # Sanity check
     assert p == num_params, f"Internal parameter count mismatch: used {p} vs expected {num_params}"
 
+    from reverse_mps import register
+    register(kernel,num_qubits,reps,su2_gates,entanglement,initial_state,
+             param_order,ent_pairs_by_layer,final_rots_qubits)
     return kernel, param_order, bounds

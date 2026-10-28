@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+# Built by setup_local_cudaq.sh and <project>/backend/build.sh
+/cudaq_local/
+/cuda-quantum-src/
+/custom_backend/
+*/backend/backend_variants/
+*/backend/python_dependencies/
+# Run outputs of <project>/run.sh
+*/results/

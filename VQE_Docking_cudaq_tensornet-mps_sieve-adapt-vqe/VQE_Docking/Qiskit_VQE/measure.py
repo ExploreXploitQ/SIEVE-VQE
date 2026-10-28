@@ -77,7 +77,7 @@ class CudaqStateCalculator:
     The kernel should be parameterized via `cudaq.make_kernel(list)` or accept a plain list of params.
     """
 
-    def __init__(self, kernel, shots: int = 100000):
+    def __init__(self, kernel, shots: int = 100000, block_provider=None, metrics_path=None):
         """
         Parameters
         ----------
@@ -89,6 +89,10 @@ class CudaqStateCalculator:
         """
         self.kernel = kernel
         self.shots = shots
+        self.block_provider = block_provider
+        self.metrics_path = metrics_path
+        self.last_readout_metrics = None
+        self._readout_rng = None
 
     def get_probability_distribution(self, optimized_params: Iterable[float], threshold: float = 0) -> Dict[str, float]:
         """
@@ -115,6 +119,23 @@ class CudaqStateCalculator:
             params_list = optimized_params.flatten().tolist()
         else:
             params_list = list(optimized_params)
+
+        if self.shots > 0 and self.block_provider is not None:
+            blocks = self.block_provider(params_list)
+            if blocks is not None:
+                from .block_readout import sample_product_blocks
+                if self._readout_rng is None:
+                    import os
+                    self._readout_rng = np.random.default_rng(int(os.environ.get("VQE_SEED", "0")))
+                probabilities, metrics = sample_product_blocks(
+                    blocks, self.shots, cudaq.sample, rng=self._readout_rng,
+                    threshold=threshold)
+                self.last_readout_metrics = metrics
+                if self.metrics_path is not None:
+                    import json
+                    with open(self.metrics_path, "a") as stream:
+                        stream.write(json.dumps(metrics) + "\n")
+                return probabilities
 
         if self.shots == -1:
             # Noiseless mode: get statevector and compute exact probabilities

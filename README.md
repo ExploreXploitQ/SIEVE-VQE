@@ -166,8 +166,84 @@ whether the Hamiltonian identity above is valid.
 
 ## Implementation map
 
+Each project folder is self-contained and runs on its own:
+
+```
+VQE_Docking_cudaq_tensornet-mps_sieve-vqe/         (same layout for _sieve-adapt-vqe)
+  run.sh             launcher: proteins, shots, optimizer, ansatz, GPUs
+  environment.sh     finds and verifies the accelerated CUDA-Q install
+  proteins.json      55 QDockBank proteins and the Group B (Propedia 26) proteins
+  VQE_Docking/       the algorithm (Main.py, Qiskit_VQE/, Protein_Folding/)
+  acceleration/      execution, optimizers, gradients and records
+  backend/           custom MPS backend sources and plugin rebuild script
+```
+
 - [Exact support components and block extraction](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/VQE_Docking/Qiskit_VQE/graph_mincut.py)
 - [Fixed-ansatz SIEVE-VQE execution](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/VQE_Docking/Qiskit_VQE/subspace_vqe.py)
 - [SIEVE-ADAPT-VQE execution](VQE_Docking_cudaq_tensornet-mps_sieve-adapt-vqe/VQE_Docking/Qiskit_VQE/sieve_adapt_vqe.py)
 - [CUDA-Q GPU backend installer](setup_local_cudaq.sh)
+- [Custom MPS backend sources](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/backend/source)
 - [Recorded GPU scaling study](VQE_Docking_cudaq_tensornet-mps_sieve-vqe/GPU_scaling_4jpy/SHOTS_SCALING_REPORT.md)
+
+## Acceleration
+
+- **Backend, `shots = -1`:** exact expectations by analytic Pauli-prefix contraction in the custom
+  `tensornet-mps-mqpu-shots` plugin (`backend/source/analytic_batch.cuh`, feature
+  `analytic-pauli-prefix-v1`): all Hamiltonian terms are evaluated from one prepared MPS with
+  shared prefix contractions. No statevector is formed and no readout is sampled. The MPS uses a
+  direct SVD with zero truncation cutoffs, and refuses to drop a resolved singular direction.
+- **Backend, `shots > 0`:** the same plugin samples `shots` bitstrings from the MPS on the GPU once
+  per evaluation and reuses them for every Z/I term of a diagonal Hamiltonian (protein-folding
+  Hamiltonians are diagonal), instead of sampling each Pauli term separately; the final readout is
+  sampled block by block.
+- **Optimizers** (`--optimizer`):
+  - `cobyla`: COBYLA;
+  - `lbfgs`: L-BFGS-B with reverse-mode gradients through the MPS circuit (`acceleration/reverse_*.py`,
+    needs CUDA-enabled PyTorch and `opt_einsum`): exact gradients for `shots = -1`; for `shots > 0`, the
+    gradient of the expectation while the objective stays sampled;
+  - `spsa`: SPSA, with its state checkpointed for resume.
+- **Stopping:** every optimizer solve, including each SIEVE block and each ADAPT inner solve, stops
+  when two consecutive objective values differ by less than `--energy-tol` (default 1) or when the
+  optimizer converges on its own. ADAPT steps and SIEVE epochs use the same tolerance.
+- **GPUs:** one protein per process and one process per GPU (`--gpus`); a SIEVE run schedules its
+  blocks inside that process.
+
+## Records
+
+Each protein runs in `results/<exact|Nshots>/<optimizer>/<linear|reverse_linear|adapt>/<protein_id>/`:
+
+| File | Content |
+|---|---|
+| `protocol.json` | every setting, environment variable and the backend library checksum |
+| `energy_evaluations.csv`, `optimization_trace.jsonl` | every objective evaluation: parameters, energy, time |
+| `optimizer_iterations.csv`, `<optimizer>_evaluations.jsonl` | optimizer steps |
+| `backend_evaluations.jsonl` | each backend call with its parameters and time |
+| `work_events.jsonl`, `work_summary.json`, `execution_time_log.txt` | time per phase, per block and per attempt, across resumes |
+| `energy_summary.json` | totals and the stop reason of every optimizer solve |
+| `optimizer_states/`, `spsa_states/` | checkpoints; an interrupted protein resumes from them |
+| `Result/` | final parameters, energies, state export and (`shots > 0`) readout |
+| `job_status.json`, `run.log` | `complete` or `failed` with the traceback; full output |
+
+Set `CAMPAIGN_RECORDS_ROOT` to keep the large record files on another disk; the protein's
+directory then links to them.
+
+## Running
+
+```bash
+conda activate cudaq-env           # Python 3.11, CUDA-enabled PyTorch (setup_first.txt)
+./setup_local_cudaq.sh             # builds CUDA-Q 0.14.2 and the custom plugins into ./cudaq_local (hours)
+cd VQE_Docking_cudaq_tensornet-mps_sieve-vqe
+python -m pip install --no-deps --target backend/python_dependencies -r backend/requirements-gradient.txt
+
+./run.sh --dry-run                                  # list the proteins
+./run.sh --proteins 1e2k,3ckz --gpus 0,1            # shots=-1, COBYLA, linear ansatz
+./run.sh --shots 1000 --optimizer lbfgs             # 1000 shots, L-BFGS-B
+./run.sh --optimizer spsa --entanglement reverse_linear
+./run.sh --dataset Propedia26 --shots 1000          # Group B proteins
+```
+
+`environment.sh` uses `../cudaq_local` (or `CUDAQ_LOCAL`) and checks the installed plugin against
+`cudaq_local/cudaq/analytic_backend_manifest.json`. `backend/build.sh` rebuilds only the
+`tensornet-mps-mqpu-shots` plugin from `backend/source` against an existing CUDA-Q build.
+Running `./run.sh` again skips finished proteins and resumes interrupted ones. Ctrl+C stops all
+workers.
