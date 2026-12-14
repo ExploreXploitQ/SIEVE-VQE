@@ -1,0 +1,21 @@
+# IBM Quantum settings used automatically by ./run_ibm.sh.
+# Choose either a saved account alias OR an API token. If both are set,
+# the saved account takes precedence. No credentials are saved by this launcher.
+[ibm]
+backend = ""   # Actual IBM backend name for your Heron machine.
+account = ""   # Optional saved Qiskit Runtime account name, e.g. "heron".
+token = ""     # IBM Quantum API key, if not using a saved account.
+instance = ""  # IBM Quantum instance CRN (optional for an existing saved account).
+
+# Fill in your sequence, then run ./run_ibm.sh with no arguments.
+# Command-line arguments override these defaults.
+[run]
+sequence = "DGPHGM"
+protein_id = "1e2k"
+mode = "hardware"
+shots = 1000
+energy_tol = 1.0  # Immediate stop when accepted energy improvement is below 1.
+max_evals = 1000000  # High solver cap; immediate energy stopping governs convergence.
+reps = 4
+adapt_steps = 10   # Only used by Sieve-ADAPT-VQE.
+gradient_threshold = 0.01  # Separate ADAPT gradient criterion.

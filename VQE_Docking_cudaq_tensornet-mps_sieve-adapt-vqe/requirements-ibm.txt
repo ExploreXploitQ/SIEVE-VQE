@@ -1,0 +1,7 @@
+# Validated IBM Runtime V2 API versions. These do not require CUDA-Q.
+qiskit>=2.3,<2.4
+qiskit-ibm-runtime>=0.45,<0.46
+qiskit-aer>=0.17.2,<0.18
+scipy>=1.16,<1.18
+numpy>=1.26,<3
+qiskit-algorithms>=0.4,<0.5

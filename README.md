@@ -1,5 +1,7 @@
 # SIEVE-VQE
 
+See [IBM Quantum hardware](README_IBM.md) for direct SIEVE optimization and replay of saved GPU parameters.
+
 SIEVE-VQE is a correctness-preserving distributed formulation of the
 Variational Quantum Eigensolver (VQE) for Hamiltonians that contain exactly
 independent qubit subsystems. It was developed for quantum protein-folding
